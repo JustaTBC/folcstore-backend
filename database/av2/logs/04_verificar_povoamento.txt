@@ -1,0 +1,46 @@
+     tabela      | quantidade 
+-----------------+------------
+ administradores |          3
+ artesaos        |          4
+ avaliacoes      |          5
+ carrinhos       |          3
+ compradores     |          4
+ enderecos       |          6
+ imagens_produto |         17
+ itens_carrinho  |          6
+ itens_pedido    |         11
+ pedidos         |          7
+ postagens       |          7
+ produtos        |         17
+ usuarios        |         11
+(13 rows)
+
+DO
+    status     | pedidos 
+---------------+---------
+ CANCELADO     |       1
+ CONFIRMADO    |       1
+ EM_PREPARACAO |       1
+ ENTREGUE      |       2
+ ENVIADO       |       1
+ PENDENTE      |       1
+(6 rows)
+
+       categoria       | produtos_ativos_com_estoque 
+-----------------------+-----------------------------
+ Casa                  |                           5
+ Acessórios            |                           4
+ Decoração             |                           4
+ Instrumentos Musicais |                           1
+(4 rows)
+
+  id  |           titulo            |       categoria       |   tecnica   | materia_prima 
+------+-----------------------------+-----------------------+-------------+---------------
+ 1017 | Ganzá de cabaça pirogravada | Instrumentos Musicais | Pirogravura | Cabaça
+(1 row)
+
+ comprador_sem_historico 
+-------------------------
+                     104
+(1 row)
+
