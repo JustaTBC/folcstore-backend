@@ -1,70 +1,27 @@
--- PI4-243 | Tres testes de falha proposital sem persistencia de dados.
--- Os erros esperados sao capturados e relatados como NOTICE: OK.
--- Requer a PI4-242 criada e o PI4-243 seed aplicado.
--- O ROLLBACK final garante que nenhum teste altere dados permanentemente.
-
+-- Testes negativos com ROLLBACK: validam limites sem alterar o seed.
 BEGIN;
-
--- Caso 1: preco negativo deve violar CHECK.
-DO $teste_preco$
-DECLARE
-    recusado BOOLEAN := FALSE;
+DO $$
 BEGIN
     BEGIN
-        INSERT INTO produtos
-            (titulo, descricao, tecnica, regiao_producao, categoria,
-             preco, quantidade_estoque, id_artesao)
-        VALUES ('Produto inválido de teste', 'Teste de CHECK sem dados reais',
-                'Teste', 'Região Exemplo', 'Teste', -9.90, 1, 201);
+       INSERT INTO pedidos(id_artesao,id_comprador,status,valor_total,numero,rua,bairro,cep,cidade)
+       VALUES (201,101,99,1.00,10,'Rua Teste','Bairro Teste','50000000','Recife');
+       RAISE EXCEPTION 'FALHA: status 99 deveria ter sido rejeitado';
     EXCEPTION WHEN check_violation THEN
-        recusado := TRUE;
+       RAISE NOTICE 'OK: ck_pedidos_status bloqueou status fora do dominio';
     END;
-
-    IF NOT recusado THEN
-        RAISE EXCEPTION 'FALHA: preco negativo foi aceito pela base.';
-    END IF;
-    RAISE NOTICE 'OK teste 1: CHECK bloqueou produto com preco negativo.';
-END
-$teste_preco$;
-
--- Caso 2: subtotal precisa ser exatamente quantidade * preco_unitario.
-DO $teste_subtotal$
-DECLARE
-    recusado BOOLEAN := FALSE;
-BEGIN
     BEGIN
-        INSERT INTO itens_pedido
-            (id_pedido, id_produto, quantidade, preco_unitario, subtotal)
-        VALUES (1303, 1017, 2, 10.00, 19.99);
+       INSERT INTO itens_vendidos(id_pedido,id_produto,quantidade,valor_unitario)
+       VALUES (501,1003,0,12.00);
+       RAISE EXCEPTION 'FALHA: quantidade 0 deveria ter sido rejeitada';
     EXCEPTION WHEN check_violation THEN
-        recusado := TRUE;
+       RAISE NOTICE 'OK: quantidade deve ser maior que zero';
     END;
-
-    IF NOT recusado THEN
-        RAISE EXCEPTION 'FALHA: subtotal incorreto foi aceito pela base.';
-    END IF;
-    RAISE NOTICE 'OK teste 2: CHECK bloqueou subtotal incorreto.';
-END
-$teste_subtotal$;
-
--- Caso 3: FK para artesao inexistente deve ser bloqueada.
-DO $teste_fk$
-DECLARE
-    recusado BOOLEAN := FALSE;
-BEGIN
     BEGIN
-        INSERT INTO postagens
-            (transportadora, codigo_rastreio, id_pedido, id_artesao)
-        VALUES ('Transportadora Exemplo', 'TESTE-INVALIDO', 1301, 999999);
-    EXCEPTION WHEN foreign_key_violation THEN
-        recusado := TRUE;
+       INSERT INTO compradores(nome,email,senha)
+       VALUES ('Duplicado','compradora101@example.test','HASH_FICTICIO');
+       RAISE EXCEPTION 'FALHA: email duplicado deveria ter sido rejeitado';
+    EXCEPTION WHEN unique_violation THEN
+       RAISE NOTICE 'OK: UNIQUE do email de comprador bloqueou duplicacao';
     END;
-
-    IF NOT recusado THEN
-        RAISE EXCEPTION 'FALHA: postagem com artesao inexistente foi aceita.';
-    END IF;
-    RAISE NOTICE 'OK teste 3: FOREIGN KEY bloqueou artesao inexistente.';
-END
-$teste_fk$;
-
+END $$;
 ROLLBACK;

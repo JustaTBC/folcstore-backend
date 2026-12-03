@@ -1,52 +1,31 @@
-# PI4-244 — Roteiro sugerido de vídeo (12 min e 30 s)
+# PI4-244 — Roteiro atualizado para os modelos entregues (8 entidades)
 
-**Duração permitida pela disciplina:** 10 a 15 minutos. **Cada integrante precisa falar pelo menos 1 min e 30 s**, informando nome completo no início de sua participação. Este exemplo foi dividido entre **quatro pessoas**, mas deve ser ajustado ao número real de integrantes. NÃO leia os arquivos SQL em voz alta: explique as decisões e mostre os resultados.
+**Duração:** ~14 minutos, 7 integrantes, ~2 minutos cada. Cada um inicia dizendo nome completo. Confira o tempo efetivo de voz: mínimo 1min30s por pessoa.
 
-## Distribuição sugerida
+| Integrante | Tempo | Mostre na tela | Ideia principal da fala |
+|---|---|---|---|
+| 1 | 00:00–02:00 | FolcStore aberto: catálogo, página de produto e carrinho (somente se funcional na máquina) | Problema do marketplace de artesanato e como banco evita inconsistência |
+| 2 | 02:00–04:00 | `Conceptual model - BRMW.pdf` e `Logic model - BRMW.pdf` | 8 entidades; compradores/artesãos/admins independentes nos modelos entregues |
+| 3 | 04:00–06:00 | DBeaver ER Diagram; `enderecos`, `itens_vendidos`, `avaliacoes` | PKs compostas, N:M de pedido/produto, avaliação 1 para 0 ou 1 |
+| 4 | 06:00–08:00 | `ddl.sql` no VS Code | FKs, `ON DELETE`, `NUMERIC(12,2)`, `VARCHAR(8)` CEP, CHECK status e valores |
+| 5 | 08:00–10:00 | `seed_dml.sql` e consulta `verificar_povoamento.sql` | 53 registros fictícios em 8 tabelas; vendas completas com preço e artesão coerentes |
+| 6 | 10:00–12:00 | Terminal PowerShell | Criar as 8 tabelas, confirmar `\dt`, carregar o seed e validar as contagens |
+| 7 | 12:00–14:00 | Terminal PowerShell exibindo as duas falhas esperadas | `CHECK` rejeita preço negativo; `FOREIGN KEY` rejeita produto inexistente; conclusão |
 
-| Tempo | Participante | Tema e tela |
-|---|---|---|
-| **0:00–2:30** | Integrante 1 | Problema do FolcStore, público, modelos conceitual/lógico, visão das 13 tabelas no DBeaver. |
-| **2:30–5:10** | Integrante 2 | Especializações de usuários, tabelas associativas N:M, tipos PostgreSQL, PKs e FKs, políticas ON DELETE. |
-| **5:10–8:00** | Integrante 3 | Regras `CHECK`, `UNIQUE`, `NOT NULL`, `DEFAULT`, status, dados fictícios, 101 registros, 17 produtos. |
-| **8:00–12:30** | Integrante 4 | Execução limpa em banco demonstrativo: `ddl.sql`, `seed_dml.sql`, validações e dois erros nativos intencionais. |
+## Fala orientativa principal do integrante 1
 
-**Total previsto: 12 min e 30 s.** Cada bloco permite mais de 1 min e 30 s de participação. Se houver mais ou menos pessoas, redistribuam a narração sem descumprir o tempo individual. Façam um ensaio cronometrado.
+"O FolcStore organiza a comercialização de peças artesanais. Na interface podemos conhecer alguns produtos e percorrer o processo de compra. Esses fluxos precisam de dados consistentes de comprador, artesão, produto, pedido e itens vendidos. A entrega de Banco de Dados documenta oito entidades correspondentes aos modelos conceitual e lógico que o grupo apresentou no primeiro módulo. O SQL PostgreSQL será demonstrado em separado, pois a aplicação e o banco acadêmico ainda não foram integralmente integrados."
 
-## Falas-guia (não é necessário ler literalmente)
+## Fala de transição do integrante 2
 
-### Integrante 1 — Contexto do problema
+"Agora apresentamos os modelos conceitual e lógico efetivamente entregues. Eles distinguem as entidades Comprador, Artesao, Administrador, Endereco, Produto, Pedido, ItensVendidos e Avaliacao. O objetivo da nossa implementação não é reproduzir todas as funcionalidades da aplicação, mas traduzir com fidelidade essas oito entidades para o PostgreSQL."
 
-> Olá, meu nome é [NOME COMPLETO]. Nosso projeto é o FolcStore, um sistema de comercialização de artesanato. Queremos conectar artesãos e compradores, mantendo organizados os cadastros, produtos, carrinhos, pedidos e entregas. Um banco relacional reduz problemas como pedidos sem comprador, produtos ligados a artesãos inexistentes e dados incoerentes. Partimos do modelo conceitual e lógico do grupo e implementamos o modelo físico em PostgreSQL, com 13 tabelas. Nesta visualização do DBeaver, mostramos as áreas de usuários, produtos, compras e postagens.
+## Observações para os demais
 
-Mostre o diagrama e destaque três grupos sem percorrer todas as colunas. Explique o caminho lógico: usuários → produtos → carrinho/pedido → entrega.
+- **3:** `enderecos` tem PK `(id_comprador,numerador)`; `itens_vendidos`, PK `(id_pedido,id_produto)`; `avaliacoes` é PK/FK `id_pedido` para garantir uma por pedido.
+- **4:** a regra de valores monetários exige `NUMERIC`, mesmo que o PDF lógico tenha INT; status mantém inteiro com domínio de 0 a 5.
+- **5:** demonstrar a soma de itens por pedido e artesãos alinhados, usando `verificar_povoamento.sql`.
+- **6:** antes da gravação, executar `preparar_demo.ps1` para ter o banco limpo; durante a filmagem, executar o DDL/seed conforme `README_PI4-244.md`.
+- **7:** erros são *propositais* e encerram com código de falha; mostrar o nome das constraints no terminal.
 
-### Integrante 2 — Decisões técnicas do modelo
-
-> Olá, meu nome é [NOME COMPLETO]. Na implementação, preservamos a entidade `usuarios` e suas especializações `compradores`, `artesaos` e `administradores`. Cada especialização utiliza o mesmo identificador do usuário como chave primária e estrangeira. Para carrinhos e pedidos, usamos tabelas associativas com chaves compostas, já que diferentes produtos podem aparecer em diferentes compras. Escolhemos `INTEGER` para IDs e `NUMERIC(12,2)` para valores monetários. Chaves estrangeiras protegem os relacionamentos. Em exclusões, usamos `RESTRICT` para preservar referências históricas e `CASCADE` apenas onde faz sentido, como nas imagens de produtos e itens de carrinho.
-
-No DBeaver, destaque `usuarios`, `compradores`, `artesaos` e `itens_pedido`. Mostre uma FK nomeada e explique o motivo, sem ler os comandos SQL.
-
-### Integrante 3 — Regras de negócio e povoamento
-
-> Olá, meu nome é [NOME COMPLETO]. Adicionamos restrições para que as informações obedeçam às regras de negócio. Por exemplo, `CHECK` impede preços negativos, estoque negativo e valores não previstos para status. Nas avaliações, a nota vai de 1 a 5; nos itens do pedido, o subtotal deve corresponder à multiplicação do preço pela quantidade. Campos essenciais usam `NOT NULL`, e e-mails de usuários são únicos. O povoamento utiliza dados totalmente fictícios, com pelo menos três registros em todas as tabelas e 17 produtos artesanais. Validamos também as somas dos pedidos e as relações entre artesãos, postagens e avaliações na base de demonstração.
-
-Mostre algumas constraints no DBeaver e a consulta com o catálogo de 17 produtos, relacionada aos quatro artesãos fictícios. Explique que algumas regras entre múltiplas tabelas são **verificadas por consultas** e não exclusivamente impostas por CHECK.
-
-### Integrante 4 — Demonstração real, com banco limpo
-
-> Olá, meu nome é [NOME COMPLETO]. Para demonstrar a criação do banco do início ao fim, utilizamos `folcstore_av2_demo`, um banco separado e inicialmente vazio, sem apagar o ambiente que já usamos no desenvolvimento. Primeiro mostramos que ele não tem tabelas. Depois executamos `ddl.sql`, que cria as 13 tabelas e índices. O script termina com COMMIT. Em seguida, executamos `seed_dml.sql` e verificamos os 101 registros. Finalmente, testamos duas entradas inválidas: um produto com preço negativo, bloqueado por CHECK, e uma postagem de um artesão inexistente, bloqueada por FOREIGN KEY. Repare que o PostgreSQL mostra os nomes das restrições responsáveis pelo bloqueio. Essas validações demonstram como a estrutura impede a entrada de dados inválidos.
-
-**Comandos:** abra `README_PI4-244.md`, seção 5, e copie os comandos de 1 a 7. **Prepare o banco com `preparar_demo.ps1` antes de iniciar a gravação** (ele deixa o banco vazio e os SQLs copiados). Na gravação, mostre rapidamente as linhas importantes: ausência de tabelas, `CREATE TABLE`/`COMMIT`, `INSERT`/`COMMIT`, contagens e erros de `CHECK`/`FOREIGN KEY`.
-
-## Checklist do ensaio
-
-- [ ] Cada integrante diz nome completo, participa por no mínimo 1min30 e não lê código mecanicamente.
-- [ ] A gravação tem entre 10min e 15min.
-- [ ] O diagrama aparece legível e mostra os relacionamentos.
-- [ ] Explicam o problema e por que o modelo relacional resolve riscos concretos.
-- [ ] Explicam PK, FK, tipos, especializações, N:M, CHECK, UNIQUE e políticas de exclusão.
-- [ ] A execução de `ddl.sql` e `seed_dml.sql` é mostrada em banco vazio.
-- [ ] Dois erros nativos do PostgreSQL aparecem na tela, com a regra violada.
-- [ ] Nenhuma senha ou informação pessoal aparece na gravação.
-- [ ] Vídeo exportado e reproduzido integralmente antes do envio.
+**Não utilize as falas antigas de 13 tabelas ou 101 registros:** não correspondem à versão baseada nos PDFs entregues.

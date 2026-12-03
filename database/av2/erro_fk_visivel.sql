@@ -1,7 +1,5 @@
--- PI4-244 | Falha INTENCIONAL para exibir o ERROR nativo do PostgreSQL.
--- Execute SOMENTE no banco de demonstracao ja povoado.
--- O artesao 999999 nao existe: a insercao sera recusada por FOREIGN KEY.
-INSERT INTO postagens
-    (transportadora, codigo_rastreio, id_pedido, id_artesao)
-VALUES
-    ('Transportadora de Teste', 'RASTREIO-INVALIDO', 1301, 999999);
+-- TESTE NEGATIVO PARA O VIDEO: o erro abaixo e ESPERADO.
+-- id_pedido 501 existe, mas id_produto 999999 nao existe.
+INSERT INTO itens_vendidos(id_pedido,id_produto,quantidade,valor_unitario)
+VALUES (501,999999,1,25.00);
+-- ERRO esperado: violates foreign key constraint "fk_itens_vendidos_produtos"

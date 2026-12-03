@@ -1,50 +1,17 @@
-# PI4-244 — Checklist de entrega da AV2 de Banco de Dados
+# Checklist — AV2 do modelo efetivamente entregue
 
-**Prazo informado nas orientações:** 07/12/2026.
-
-## Antes da gravação
-
-- [ ] `ddl.sql` e `seed_dml.sql` estão versionados no fork, na pasta `database/av2/`.
-- [ ] O diagrama físico e os dois modelos de referência estão disponíveis para consulta.
-- [ ] PostgreSQL 17 no Docker está acessível; não serão usadas credenciais reais em vídeo.
-- [ ] O banco principal `folcstore` com os 101 registros foi preservado.
-- [ ] O banco separado `folcstore_av2_demo` foi criado vazio por `preparar_demo.ps1`.
-- [ ] Scripts estão copiados para o contêiner (`/tmp/pi4244_*.sql`).
-- [ ] O grupo ensaiou e distribuiu falas de >=1min30 para cada pessoa.
-
-## Durante a gravação
-
-- [ ] Vídeo entre 10 e 15 minutos.
-- [ ] Cada pessoa anuncia o próprio nome completo no início da sua fala.
-- [ ] Contextualização do problema do FolcStore, usuários e riscos da falta de integridade.
-- [ ] Explicação de 13 tabelas, especializações, chaves compostas, tipos e ON DELETE.
-- [ ] Justificativa dos CHECKs, NOT NULL, UNIQUE e DEFAULT, sem leitura literal de código.
-- [ ] Banco de demonstração inicialmente vazio mostrado com `\dt`.
-- [ ] `ddl.sql` executado sem erros, mostrando `COMMIT`.
-- [ ] `seed_dml.sql` executado sem erros, mostrando `COMMIT`.
-- [ ] Verificação das 13 tabelas e seus registros executada.
-- [ ] Erro nativo de CHECK para preço negativo mostrado e explicado.
-- [ ] Erro nativo de FK para artesão inexistente mostrado e explicado.
-
-## Entrega e publicação
-
-- [ ] Verificar se o vídeo está completo, legível e com áudio claro.
-- [ ] Publicar como **YouTube Não listado** ou no Google Drive com acesso para `rdat@cesar.school` conforme o PDF.
-- [ ] Entregar `ddl.sql` e `seed_dml.sql` **como arquivos de SQL**, além do link do vídeo.
-- [ ] Colocar link do vídeo no campo da plataforma da disciplina e checar acesso antes do prazo.
-- [ ] Marcar PI4-244 como concluída **após a gravação e o envio**.
-
-## Evidência para o Jira
-
-> A documentação final do modelo físico PostgreSQL foi organizada, contemplando as 13 tabelas, a justificativa das escolhas técnicas, os procedimentos de execução e os testes de integridade. Foi preparado um roteiro de apresentação com demonstração em banco isolado, preservando o banco de desenvolvimento já povoado. A etapa de gravação e submissão do vídeo será concluída pela equipe conforme as orientações da disciplina.
-
-## Commit recomendado
-
-```powershell
-git add database/av2/
-git status
-git commit -m "docs(database): prepara documentacao e apresentacao da AV2 (PI4-244)"
-git push origin HEAD
-```
-
-`.env.postgres` permanece ignorado pelo Git. Não adicionar tokens, senhas, banco `.db` nem volumes Docker.
+- [ ] Confirmar que `Conceptual model - BRMW.pdf` e `Logic model - BRMW.pdf` são os modelos do Módulo 1 a usar.
+- [ ] Revisar a única decisão complementar: `avaliacoes.id_pedido` é PK/FK, pois o lógico omitiu indicação de PK.
+- [ ] Abrir `database/av2/ddl.sql` e confirmar as 8 tabelas (sem `usuarios`, `carrinhos`, `imagens_produto` ou `postagens`).
+- [ ] Confirmar `enderecos` e `itens_vendidos` com chaves primárias compostas.
+- [ ] Manter `pedidos.id_artesao` e atributos de endereço dentro de `pedidos`.
+- [ ] Preparar um **novo** PostgreSQL database para não misturar com o esquema anterior.
+- [ ] Executar `ddl.sql` e `verificar_modelo.sql` sem erros.
+- [ ] Executar `seed_dml.sql` e `verificar_povoamento.sql` sem erros.
+- [ ] Confirmar 8 tabelas, 53 registros e ao menos 3 linhas em cada.
+- [ ] Executar `testes_integridade.sql` e `testes_povoamento.sql`.
+- [ ] Registrar no vídeo dois `ERROR:` *esperados* (`erro_check_visivel.sql` e `erro_fk_visivel.sql`).
+- [ ] Mostrar a aplicação apenas como contexto; não alegar integração ao PostgreSQL acadêmico sem demonstração real.
+- [ ] Distribuir ~14 minutos entre os 7, cada um falando ≥1m30s e identificando-se.
+- [ ] Enviar `ddl.sql` e `seed_dml.sql` e link do vídeo até 07/12/2026.
+- [ ] Não incluir `.env`, credenciais, nem logs do modelo anterior como se fossem atuais.

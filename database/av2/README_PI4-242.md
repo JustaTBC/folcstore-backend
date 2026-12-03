@@ -1,90 +1,46 @@
-# PI4-242 — Implementar o modelo físico do FolcStore
+# PI4-242 — Modelo físico PostgreSQL com base nos modelos entregues
 
-## Objetivo
+**Fontes de verdade:** `Conceptual model - BRMW.pdf` e `Logic model - BRMW.pdf`, ambos exportados em 08/10/2026. Esta é uma **nova** versão acadêmica do SQL, baseada nos PDFs que efetivamente foram entregues no Módulo 1. Substitui o modelo acadêmico anterior de 13 tabelas. **Não altera o Prisma legado da aplicação.**
 
-Implementar as **13 tabelas do modelo lógico aprovado**, em SQL PostgreSQL, com IDs inteiros, campos monetários `NUMERIC(12,2)` e restrições nomeadas `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `NOT NULL`, `DEFAULT` e `CHECK`.
+## Entidades mapeadas (8 tabelas)
 
-> **Importante:** esta pasta é a implementação **SQL da AV2 de Banco de Dados**, não uma substituição imediata do backend. O `prisma/postgresql/schema.prisma` já existente usa UUIDs, perfis e preços em centavos, por isso **ainda não é compatível com este novo modelo**. Não execute migrações Prisma antigas por cima deste banco. A adaptação de services/repositories e schema Prisma será uma etapa separada.
+| PDF lógico | PostgreSQL | Identificação / relação |
+|---|---|---|
+| Comprador | `compradores` | PK `id`; `email` UNIQUE |
+| Artesao | `artesaos` | PK `id`; `email` UNIQUE |
+| Administrador | `administradores` | PK `id`; `email` UNIQUE; sem FK (o PDF não liga essa entidade a outras) |
+| Endereco | `enderecos` | PK composta (`id_comprador`, `numerador`), FK para comprador |
+| Produto | `produtos` | PK `id`, FK `id_artesao` para artesão |
+| Pedido | `pedidos` | PK `id`; FKs diretas `id_artesao` e `id_comprador`; atributos de entrega embutidos |
+| ItensVendidos | `itens_vendidos` | PK composta (`id_pedido`,`id_produto`), ambas FKs |
+| Avaliacao | `avaliacoes` | PK e FK `id_pedido`: no máximo uma avaliação por pedido |
 
-## Arquivos
+## Decisões para tornar o modelo lógico executável
 
-- `ddl.sql`: criação transacional das 13 tabelas e seus índices, sem DROP e com proteção contra banco não vazio.
-- `verificar_modelo.sql`: confere presença das 13 tabelas e mostra número de restrições.
-- `testes_integridade.sql`: demonstra duas recusas esperadas pelo banco, sem gravar dados permanentes.
+1. **Não há `usuarios`:** Comprador, Artesao e Administrador são entidades independentes nos PDFs. O modelo antigo tinha supertipo; **não** foi preservado nesta AV2.
+2. **Endereços são dependentes do comprador:** `Endereco.numerador` + `Endereco.idComprador` compõem a PK, conforme as marcações no diagrama lógico. A coluna `numerador` identifica um endereço *dentro de cada comprador*.
+3. **Pedido guarda rua, bairro, número, CEP, cidade e complemento:** exatamente como atributos de Pedido no modelo lógico. Não há FK de Pedido para Endereco. Assim, a entrega pode ter uma fotografia do endereço no momento da compra; a tabela Endereco serve como cadastro de endereços do comprador.
+4. **Avaliação:** o diagrama lógico contém `idPedido` como FK, mas **não marca nenhuma PK**. Para atender ao requisito de integridade de entidade e à cardinalidade Pedido (1) / Avaliação (0..1), `id_pedido` foi declarado também PK. Essa é a única regularização estrutural indispensável.
+5. **Valores monetários:** `preco`, `valor_total` e `valor_unitario` usam `NUMERIC(12,2)` no PostgreSQL, em vez de `INT` dos desenhos, seguindo a orientação da AV2.
+6. **CEP:** usa `VARCHAR(8)`, em vez de INT no desenho, para preservar zeros à esquerda e validar oito dígitos.
+7. **Status do pedido:** no desenho é `INT`, sem enumeração definida. O SQL mantém `INTEGER` e atribui o domínio `0=PENDENTE`, `1=CONFIRMADO`, `2=EM_PREPARACAO`, `3=ENVIADO`, `4=ENTREGUE`, `5=CANCELADO` com CHECK.
+8. **Data:** o `DATETIME` do modelo foi convertido para `TIMESTAMPTZ`.
+9. **Senhas:** o seed guarda **marcadores fictícios** em vez de credenciais reais. Em uma aplicação real, armazenaríamos hashes de senha corretamente gerados.
+10. **Restrições:** chaves `pk_*`, `fk_*`, `uq_*` e `ck_*` são nomeadas; FKs de pedidos, produtos e itens usam `ON DELETE RESTRICT` para não apagar registros históricos por acidente, `enderecos` e `avaliacoes` usam `CASCADE` em relação à sua entidade identificadora.
 
-A história seguinte (**PI4-243**) produzirá `seed_dml.sql` com pelo menos 3 registros por tabela e ao menos 10 produtos para atender também à disciplina de IA.
+## Relações garantidas
 
-## Como executar no seu computador (PowerShell)
+- Comprador 1:N Endereco — PK composta + FK.
+- Comprador 1:N Pedido — FK.
+- Artesao 1:N Produto — FK.
+- Artesao 1:N Pedido — FK direta, exigida pelo desenho.
+- Pedido N:M Produto — tabela associativa `itens_vendidos`.
+- Pedido 1:0..1 Avaliacao — `id_pedido` como PK/FK.
 
-Coloque esta pasta em `database/av2/` **na raiz do seu fork do backend**. Os comandos seguintes partem da pasta raiz `folcstore-backend`, usando o PostgreSQL que já foi criado na PI4-241.
+## Restrições multi-tabela não implementadas com trigger
 
-1. Confira que o contêiner está saudável:
+A modelagem física deixa intencionalmente para consultas/testes e/ou para a aplicação duas regras cruzadas: (a) `pedidos.valor_total = SUM(itens_vendidos.quantidade * valor_unitario)` e (b) o `id_artesao` do produto coincidir com o `id_artesao` do pedido onde foi vendido. Ambas são validadas no `verificar_povoamento.sql` para os dados da demonstração. Restrições `CHECK` convencionais não podem consultar outras tabelas, e a AV2 não exige obrigatoriamente triggers.
 
-```powershell
-docker compose --env-file .env.postgres -f compose.postgres.yaml ps
-```
+Também não há trigger que impeça avaliar um pedido não entregue; os dados do seed só avaliam pedidos entregues e a verificação confirma isso. O diagrama não explicita essa regra.
 
-2. Copie o script para dentro do contêiner e execute. **Faça isto apenas no banco local e vazio**, sem dados que precisem ser preservados:
-
-```powershell
-docker compose --env-file .env.postgres -f compose.postgres.yaml cp database/av2/ddl.sql postgres:/tmp/ddl.sql
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore -v ON_ERROR_STOP=1 -f /tmp/ddl.sql
-```
-
-Deve mostrar 13 linhas `CREATE TABLE`, linhas `CREATE INDEX` e terminar com `COMMIT`. Como o script contém `BEGIN`/`COMMIT`, qualquer erro antes do COMMIT faz a transação falhar. **Não execute novamente em banco já criado**: o bloqueio de segurança impede reutilização indevida.
-
-3. Execute a verificação:
-
-```powershell
-docker compose --env-file .env.postgres -f compose.postgres.yaml cp database/av2/verificar_modelo.sql postgres:/tmp/verificar_modelo.sql
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore -v ON_ERROR_STOP=1 -f /tmp/verificar_modelo.sql
-```
-
-4. Execute os testes de erro controlado:
-
-```powershell
-docker compose --env-file .env.postgres -f compose.postgres.yaml cp database/av2/testes_integridade.sql postgres:/tmp/testes_integridade.sql
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore -v ON_ERROR_STOP=1 -f /tmp/testes_integridade.sql
-```
-
-Resultado esperado: mensagens `NOTICE` iniciadas por `OK teste 1` e `OK teste 2`. São falhas intencionais capturadas dentro dos testes para que eles sejam reproduzíveis.
-
-> Caso suas variáveis `POSTGRES_USER` ou `POSTGRES_DB` no `.env.postgres` sejam diferentes de `folcstore`, substitua `-U` e `-d` nos comandos. A senha local fica no `.env.postgres` ignorado pelo Git, nunca nos scripts SQL.
-
-## Principais decisões físicas da PI4-240
-
-| Tema | Implementação |
-|---|---|
-| Perfis | `usuarios` e especializações `compradores`, `artesaos`, `administradores` (PK/FK compartilhada) |
-| Identificadores | `INTEGER GENERATED BY DEFAULT AS IDENTITY` para IDs próprios; FKs `INTEGER` |
-| Categoria | `produtos.categoria VARCHAR(100)` (sem tabela extra) |
-| Dinheiro | `NUMERIC(12,2)` em produtos, carrinhos e pedidos |
-| Endereços | `pedidos.id_endereco` referencia `enderecos.id`, sem exigir que seja residência do comprador |
-| Produto | `RASCUNHO`, `ATIVO`, `PAUSADO`, `INATIVO` |
-| Pedido | `PENDENTE`, `CONFIRMADO`, `EM_PREPARACAO`, `ENVIADO`, `ENTREGUE`, `CANCELADO` |
-| Peça única | Produto `UNICO` não pode ter estoque acima de 1 |
-| Integridade histórica | `RESTRICT` em relacionamentos de pedidos, avaliações e postagens; `CASCADE` em imagens e itens de carrinho |
-
-## Regras fora do alcance de um CHECK simples
-
-A soma de `itens_pedido.subtotal` igual a `pedidos.valor_total`, a garantia de que a postagem pertence ao artesão dos itens, a verificação de compra antes de avaliação e as transições permitidas entre status exigem validação transacional no serviço ou gatilhos adicionais. **Não são garantidas pelo DDL aqui entregue.**
-
-O modelo lógico tem `imagens_produto.id` como PK e foi seguido neste script; no diagrama Chen, a identificação da entidade fraca pode requerer esclarecimento com o professor. Os três subtipos de `usuarios` não são obrigatoriamente exclusivos no SQL, porque o diagrama não formalizou essa regra.
-
-## Segurança e versionamento
-
-Execute somente no banco acadêmico local configurado na PI4-241. Não execute em banco de produção ou com dados reais. Não commite `.env.postgres`, volumes de banco ou senhas. Para manter a entrega no fork:
-
-```powershell
-git add database/av2/ddl.sql database/av2/verificar_modelo.sql database/av2/testes_integridade.sql database/av2/README_PI4-242.md
-git commit -m "feat(db): implementar modelo fisico PostgreSQL PI4-242"
-```
-
-## Critério de aceite
-
-- [x] Modelo físico com 13 tabelas, PKs simples e compostas, FKs, UNIQUE, DEFAULT, CHECK e índices.
-- [x] Scripts de verificação e de erros controlados preparados.
-- [ ] Executar `ddl.sql` e os testes no PostgreSQL local e anexar a saída ao Jira.
-- [ ] Validar eventuais regras de especialização e entidade fraca com o professor/equipe.
-
-**Status:** pronto para executar no banco local, não é integração concluída com Prisma/Express.
+**Importante:** a UI/Express/Prisma presentes no mesmo repositório representam uma evolução distinta da aplicação. A execução da AV2 usa **PostgreSQL isolado** e os scripts desta pasta; não rodar `prisma db push`/`prisma migrate` no banco da AV2.

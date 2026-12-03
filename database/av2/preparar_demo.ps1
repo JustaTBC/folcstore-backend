@@ -1,9 +1,10 @@
-# PI4-244 - Cria um banco separado para demonstrar DDL e seed do zero.
+# PI4-244 - Modelo baseado nos PDFs entregues (8 tabelas).
+# Cria um banco SEPARADO para demonstrar DDL e seed do zero.
 # Nao altera nem remove o banco principal 'folcstore'.
 # Execute na raiz do repositorio: .\database\av2\preparar_demo.ps1
 param(
-    [ValidatePattern('^folcstore_av2_demo(?:_[a-z0-9]+)?$')]
-    [string]$Database = 'folcstore_av2_demo'
+    [ValidatePattern('^folcstore_av2_entregue(?:_demo)?(?:_[a-z0-9]+)?$')]
+    [string]$Database = 'folcstore_av2_entregue'
 )
 
 Set-StrictMode -Version Latest
@@ -14,6 +15,7 @@ $arquivos = @(
     'seed_dml.sql',
     'verificar_modelo.sql',
     'verificar_povoamento.sql',
+    'testes_integridade.sql',
     'testes_povoamento.sql',
     'erro_check_visivel.sql',
     'erro_fk_visivel.sql'
@@ -51,7 +53,7 @@ try {
     $consulta = & $dockerExe @compose 'exec' '-T' 'postgres' 'psql' '-U' 'folcstore' '-d' 'postgres' '-tAc' $query
     if ($LASTEXITCODE -ne 0) { throw 'Falhou a verificacao do banco de demonstracao.' }
     if (([string]($consulta -join '')).Trim() -eq '1') {
-        throw "O banco $Database ja existe. Nao sera sobrescrito. Use -Database folcstore_av2_demo_2 (outro nome)."
+        throw "O banco $Database ja existe. Nao sera sobrescrito. Use -Database folcstore_av2_entregue_demo_2 (outro nome)."
     }
 
     Write-Host "Criando banco isolado $Database (sem tabelas)..."
@@ -67,7 +69,7 @@ try {
 
     Write-Host ''
     Write-Host "SUCESSO: $Database esta VAZIO e os scripts foram copiados para o conteiner." -ForegroundColor Green
-    Write-Host 'O banco original folcstore nao foi modificado.'
+    Write-Host 'O banco original folcstore (e o modelo antigo de 13 tabelas) nao foi modificado.'
     Write-Host "No video, execute o DDL e o seed com -d $Database, conforme README_PI4-244.md."
 } finally {
     Pop-Location
