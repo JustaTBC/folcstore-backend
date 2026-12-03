@@ -1,33 +1,32 @@
--- PI4-242: confere a quantidade e as principais constraints do modelo fisico.
--- Rode apos ddl.sql com psql -v ON_ERROR_STOP=1.
 DO $$
-DECLARE qtd INTEGER;
+DECLARE
+    v_tabelas INT;
 BEGIN
-    SELECT COUNT(*) INTO qtd
-    FROM information_schema.tables
-    WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-      AND table_name IN (
-        'usuarios', 'compradores', 'artesaos', 'administradores',
-        'enderecos', 'produtos', 'imagens_produto', 'carrinhos',
-        'itens_carrinho', 'pedidos', 'itens_pedido', 'postagens', 'avaliacoes'
-      );
-    IF qtd <> 13 THEN
-        RAISE EXCEPTION 'Falha: esperadas 13 tabelas; encontradas %', qtd;
+    SELECT COUNT(*)
+      INTO v_tabelas
+      FROM information_schema.tables
+     WHERE table_schema = 'public'
+       AND table_type = 'BASE TABLE'
+       AND table_name IN (
+           'compradores', 'enderecos', 'artesaos', 'administradores',
+           'produtos', 'pedidos', 'itens_vendidos', 'avaliacoes'
+       );
+
+    IF v_tabelas <> 8 THEN
+        RAISE EXCEPTION 'Esperadas 8 tabelas do modelo BRMW, encontradas %.', v_tabelas;
     END IF;
-    RAISE NOTICE 'OK: 13 tabelas do FolcStore encontradas.';
+
+    RAISE NOTICE 'OK: 8 tabelas do modelo BRMW encontradas.';
 END $$;
 
-SELECT con.contype AS tipo, COUNT(*) AS quantidade
-FROM pg_constraint con
-JOIN pg_namespace ns ON ns.oid = con.connamespace
-WHERE ns.nspname = 'public'
-  AND con.conrelid IN (
-      SELECT oid FROM pg_class
-      WHERE relname IN (
-          'usuarios', 'compradores', 'artesaos', 'administradores',
-          'enderecos', 'produtos', 'imagens_produto', 'carrinhos',
-          'itens_carrinho', 'pedidos', 'itens_pedido', 'postagens', 'avaliacoes'
-      )
-  )
-GROUP BY con.contype ORDER BY con.contype;
--- p = PK, f = FK, c = CHECK (inclusive NOT NULL), u = UNIQUE
+SELECT contype AS tipo, COUNT(*) AS quantidade
+  FROM pg_constraint c
+  JOIN pg_class t ON t.oid = c.conrelid
+  JOIN pg_namespace n ON n.oid = t.relnamespace
+ WHERE n.nspname = 'public'
+   AND t.relname IN (
+       'compradores', 'enderecos', 'artesaos', 'administradores',
+       'produtos', 'pedidos', 'itens_vendidos', 'avaliacoes'
+   )
+ GROUP BY contype
+ ORDER BY contype;
