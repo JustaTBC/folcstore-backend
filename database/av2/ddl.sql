@@ -32,6 +32,9 @@ CREATE TABLE compradores (
     id_usuario INTEGER NOT NULL,
     cpf VARCHAR(11),
     data_nascimento DATE,
+    CONSTRAINT ck_compradores_data_nascimento CHECK (
+    data_nascimento IS NULL OR data_nascimento <= CURRENT_DATE
+    ),
     CONSTRAINT pk_compradores PRIMARY KEY (id_usuario),
     CONSTRAINT fk_compradores_usuarios FOREIGN KEY (id_usuario)
         REFERENCES usuarios (id) ON DELETE CASCADE,
@@ -207,6 +210,7 @@ CREATE TABLE avaliacoes (
     id_comprador INTEGER NOT NULL,
     id_produto INTEGER NOT NULL,
     CONSTRAINT pk_avaliacoes PRIMARY KEY (id),
+    CONSTRAINT uq_avaliacoes_comprador_produto UNIQUE (id_comprador, id_produto),
     CONSTRAINT fk_avaliacoes_compradores FOREIGN KEY (id_comprador)
         REFERENCES compradores (id_usuario) ON DELETE RESTRICT,
     CONSTRAINT fk_avaliacoes_produtos FOREIGN KEY (id_produto)
