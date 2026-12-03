@@ -1,7 +1,9 @@
 -- Conferencia do modelo fisico: exatamente as 8 entidades do modelo logico entregue.
+-- verificar_modelo.sql
 DO $$
 DECLARE
     v_tabelas INT;
+    v_fk_pedido_artesao INT;
 BEGIN
     SELECT COUNT(*)
       INTO v_tabelas
@@ -9,25 +11,28 @@ BEGIN
      WHERE table_schema = 'public'
        AND table_type = 'BASE TABLE'
        AND table_name IN (
-           'compradores', 'enderecos', 'artesaos', 'administradores',
-           'produtos', 'pedidos', 'itens_vendidos', 'avaliacoes'
+           'usuarios', 'compradores', 'artesaos', 'administradores',
+           'enderecos', 'produtos', 'pedidos', 'itens_vendidos', 'avaliacoes'
        );
 
-    IF v_tabelas <> 8 THEN
-        RAISE EXCEPTION 'Esperadas 8 tabelas do modelo BRMW, encontradas %.', v_tabelas;
+    IF v_tabelas <> 9 THEN
+        RAISE EXCEPTION 'Esperadas 9 tabelas, encontradas %.', v_tabelas;
     END IF;
 
-    RAISE NOTICE 'OK: 8 tabelas do modelo BRMW encontradas.';
-END $$;
+    SELECT COUNT(*)
+      INTO v_fk_pedido_artesao
+      FROM information_schema.key_column_usage kcu
+      JOIN information_schema.table_constraints tc
+        ON tc.constraint_name = kcu.constraint_name
+       AND tc.table_schema = kcu.table_schema
+     WHERE tc.table_schema = 'public'
+       AND tc.table_name = 'pedidos'
+       AND tc.constraint_type = 'FOREIGN KEY'
+       AND kcu.column_name = 'id_artesao';
 
-SELECT contype AS tipo, COUNT(*) AS quantidade
-  FROM pg_constraint c
-  JOIN pg_class t ON t.oid = c.conrelid
-  JOIN pg_namespace n ON n.oid = t.relnamespace
- WHERE n.nspname = 'public'
-   AND t.relname IN (
-       'compradores', 'enderecos', 'artesaos', 'administradores',
-       'produtos', 'pedidos', 'itens_vendidos', 'avaliacoes'
-   )
- GROUP BY contype
- ORDER BY contype;
+    IF v_fk_pedido_artesao > 0 THEN
+        RAISE EXCEPTION 'Ligacao redundante pedidos.id_artesao ainda existe.';
+    END IF;
+
+    RAISE NOTICE 'OK: 9 tabelas validadas, generalizacao em usuarios aplicada e sem FK redundante em pedidos.';
+END $$;

@@ -8,7 +8,8 @@
  itens_vendidos  |          9
  pedidos         |          6
  produtos        |          9
-(8 rows)
+ usuarios        |         11
+(9 rows)
 
+NOTICE:  OK: todas as 9 tabelas possuem >= 3 registros e totais dos pedidos conferem.
 DO
-NOTICE:  OK: todas as 8 tabelas possuem >= 3 registros e totais dos pedidos conferem.

@@ -1,9 +1,11 @@
 -- DML: minimo de tres registros por entidade e coerencia entre pedido e itens.
 
-SELECT 'compradores' AS tabela, COUNT(*) AS quantidade FROM public.compradores
-UNION ALL SELECT 'enderecos', COUNT(*) FROM public.enderecos
+
+SELECT 'usuarios' AS tabela, COUNT(*) AS quantidade FROM public.usuarios
+UNION ALL SELECT 'compradores', COUNT(*) FROM public.compradores
 UNION ALL SELECT 'artesaos', COUNT(*) FROM public.artesaos
 UNION ALL SELECT 'administradores', COUNT(*) FROM public.administradores
+UNION ALL SELECT 'enderecos', COUNT(*) FROM public.enderecos
 UNION ALL SELECT 'produtos', COUNT(*) FROM public.produtos
 UNION ALL SELECT 'pedidos', COUNT(*) FROM public.pedidos
 UNION ALL SELECT 'itens_vendidos', COUNT(*) FROM public.itens_vendidos
@@ -17,10 +19,11 @@ DECLARE
 BEGIN
     SELECT MIN(qtd) INTO v_min
       FROM (
-          SELECT COUNT(*) AS qtd FROM public.compradores
-          UNION ALL SELECT COUNT(*) FROM public.enderecos
+          SELECT COUNT(*) AS qtd FROM public.usuarios
+          UNION ALL SELECT COUNT(*) FROM public.compradores
           UNION ALL SELECT COUNT(*) FROM public.artesaos
           UNION ALL SELECT COUNT(*) FROM public.administradores
+          UNION ALL SELECT COUNT(*) FROM public.enderecos
           UNION ALL SELECT COUNT(*) FROM public.produtos
           UNION ALL SELECT COUNT(*) FROM public.pedidos
           UNION ALL SELECT COUNT(*) FROM public.itens_vendidos
@@ -45,5 +48,5 @@ BEGIN
         RAISE EXCEPTION 'Existem % pedidos com valor_total divergente da soma de itens_vendidos.', v_divergentes;
     END IF;
 
-    RAISE NOTICE 'OK: todas as 8 tabelas possuem >= 3 registros e totais dos pedidos conferem.';
+    RAISE NOTICE 'OK: todas as 9 tabelas possuem >= 3 registros e totais dos pedidos conferem.';
 END $$;
