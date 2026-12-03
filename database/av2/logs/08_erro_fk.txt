@@ -1,2 +1,0 @@
-ERROR:  insert or update on table "postagens" violates foreign key constraint "fk_postagens_artesaos"
-DETAIL:  Key (id_artesao)=(999999) is not present in table "artesaos".
