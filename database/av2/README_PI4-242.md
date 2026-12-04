@@ -13,6 +13,14 @@ A primeira versão de modelos conceitual/lógico recebeu nota 8,0, com quatro po
 
 A especialização é **sobreposta**: a mesma chave de `usuarios` pode aparecer em mais de uma subclasse. O seed demonstra usuário `201` simultaneamente comprador e artesão. A especialização **total** (todo usuário deve possuir ao menos um papel) é conferida no seed pelo validador, mas não está integralmente garantida por uma constraint declarativa de esquema; implementar garantia universal exigiria lógica adicional.
 
+## Modelos revisados que acompanham este DDL
+
+- [Conceitual revisado do grupo](modelos_revisados/Modelo_Conceitual_Revisado_Grupo.pdf) — imagem da versão final compartilhada pelo grupo, convertida para PDF.
+- [Modelo lógico relacional de 9 tabelas](modelos_revisados/Modelo_Logico_Relacional_Revisado_9_Tabelas.pdf) — nomes e tipos compatíveis com o SQL aprovado. Fontes editáveis `.dot` e `.drawio` na mesma pasta.
+- Os PDFs anteriores ao feedback foram preservados como histórico em `modelos_historicos/`, e não devem ser entregues como a versão revisada.
+
+No desenho conceitual, `idAvaliacao` equivale a `avaliacoes.id` no DDL e `idItemVendido` a `itens_vendidos.id_item_vendido`. O modelo relacional adotado usa `pedidos.status VARCHAR(30)`; não utilizar a ilustração antiga que apresentava tipo inteiro.
+
 ## Estrutura do esquema
 
 | Tabela | Chave primária | Principais vínculos/regras |

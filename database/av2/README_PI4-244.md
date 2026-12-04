@@ -6,18 +6,11 @@
 
 PostgreSQL 17/Docker; o banco `folcstore_av2_entregue_revisado9` recebeu 9 tabelas e 54 linhas. No terminal do grupo, foram aprovados seis scripts: DDL, estrutura, seed, povoamento e dois testes negativos reversíveis. **Não repetir DDL/seed nessa base.** Ela permanece útil para DBeaver e consultas.
 
-## Gravar evidências definitivas antes do vídeo
+## Evidências definitivas já produzidas
 
-1. Na raiz do repositório, com Docker Desktop ativo, execute:
+A execução de DDL, seed e quatro verificações foi registrada **com sucesso** em 03/12/2026 às 21:13 (-03:00) no banco novo `folcstore_av2_entregue_evidencias9`; o resumo `evidencias_revisado9/20261203_211312/00_RESUMO.txt` registra 6/6 OK e SHA-256 dos scripts. Os logs foram enviados ao GitHub no commit `26fc4bc`. **Não repetir o DDL nem o seed nesse banco.**
 
-```powershell
-docker compose --env-file .env.postgres -f compose.postgres.yaml ps
-powershell -NoProfile -ExecutionPolicy Bypass -File .\database\av2\salvar_evidencias_revisado9.ps1
-```
-
-2. O script prepara um banco **novo**, `folcstore_av2_entregue_evidencias9`, copia para ele as versões atuais dos SQL e executa os seis scripts uma única vez.
-3. Verifique o `00_RESUMO.txt` na pasta `database/av2/evidencias_revisado9/<data_hora>/`. Devem constar 6/6 comandos OK; anexar os arquivos de saída combinada ao GitHub, sem credenciais.
-4. Se esse nome já existir, execute o script com `-Database folcstore_av2_entregue_evidencias9b`. **Nunca excluir, sobrescrever ou reutilizar** um banco povoado para repetir a criação.
+Para apresentar os modelos revisados, utilizar os PDFs em `modelos_revisados/` (não os originais anteriores ao feedback). A captura física real é `diagrama_folcstore_dbeaver.png`.
 
 ## Conexão DBeaver
 
@@ -70,7 +63,7 @@ O comando de falha proposital pode produzir `exit code` diferente de zero; expli
 | 6 | 10:00–12:00 | Execução real de DDL + seed em banco novo e validações |
 | 7 | 12:00–14:00 | Dois erros nativos de integridade e conclusão |
 
-Roteiros completos com falas e instruções em `database/av2/roteiros/`. Substitua modelos e evidências antigas por versões revisadas; não apresente logs das 8 ou 13 tabelas como prova da versão atual.
+Roteiros completos com falas e instruções em `database/av2/roteiros/`. Apresente os modelos em `modelos_revisados/`, os logs `evidencias_revisado9/20261203_211312/` e o diagrama físico de nove tabelas. Nunca mostre logs das 8 ou 13 tabelas como prova da versão final.
 
 ## Arquivos de entrega e cuidados
 

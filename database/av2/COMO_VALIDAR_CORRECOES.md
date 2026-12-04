@@ -1,11 +1,9 @@
 # Como validar a versão revisada (9 tabelas)
 
-O título deste arquivo é legado do pacote anterior. **A versão corrente tem 9 tabelas, 54 registros e 9 FKs.** Para comandos atualizados, consulte `README_PI4-244.md` e `LEIA_PRIMEIRO_AV2.md`.
+**A validação real já foi concluída em 03/12/2026.** A referência definitiva é `evidencias_revisado9/20261203_211312/00_RESUMO.txt`, com os seis scripts aprovados, 9 tabelas e 54 registros.
 
-Para novo lote de evidências, executar na raiz do projeto:
+Para conferência de leitura no PostgreSQL já povoado, executar somente `verificar_modelo.sql`, `verificar_povoamento.sql`, `testes_integridade.sql` ou `testes_povoamento.sql` (os dois últimos usam `ROLLBACK`).
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\database\av2\salvar_evidencias_revisado9.ps1
-```
+**Não execute novamente** `ddl.sql` nem `seed_dml.sql` nos bancos `folcstore_av2_entregue_revisado9`, `folcstore_av2_entregue_evidencias9` ou `folcstore`. Para a gravação, `README_PI4-244.md` orienta a preparar um **novo banco vazio** exclusivo.
 
-O gerador prepara `folcstore_av2_entregue_evidencias9`, exige nome ainda não usado e salva os seis scripts. Não rodar DDL/seed nos bancos `folcstore`, `folcstore_av2_entregue_revisado9` ou outras bases já criadas. Arquivos de 8 ou 13 tabelas são históricos.
+Modelo conceitual e modelo lógico atuais: `modelos_revisados/`. Os PDFs de outubro foram arquivados em `modelos_historicos/`.

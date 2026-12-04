@@ -34,6 +34,6 @@
 
 ### Limites da evidência
 
-Estes resultados foram fornecidos pelo grupo a partir de uma execução real no computador dele, não reproduzidos neste ambiente. Os arquivos da execução **DDL + seed + verificações** em lote único ainda precisam ser produzidos com `salvar_evidencias_revisado9.ps1` e versionados. O verificador avalia propriedades do conjunto de teste, mas não cria triggers ou controles universais para quantidade mínima de itens, total do pedido ou participação obrigatória em algum papel.
+Estes resultados foram fornecidos pelo grupo a partir de uma execução real no computador dele; a execução não foi reproduzida neste ambiente. **A captura integral já foi produzida em 03/12/2026 às 21:13 (-03:00)**, no banco isolado `folcstore_av2_entregue_evidencias9`: `evidencias_revisado9/20261203_211312/00_RESUMO.txt` registra os seis scripts com código de saída zero e a conferência de 9 tabelas e 54 registros. Os logs foram versionados no commit `26fc4bc` (branch `feacture/sql`). O verificador avalia propriedades do conjunto de teste, mas não cria triggers ou controles universais para quantidade mínima de itens, total do pedido ou participação obrigatória em algum papel.
 
-Para prova reprodutível, anexar: `00_RESUMO.txt`, seis logs combinados, saídas `.stdout.txt`/`.stderr.txt` quando úteis, SHA-256 e `diagrama_folcstore_dbeaver.png` da revisão de 9 tabelas.
+**Arquivos de prova disponíveis:** `evidencias_revisado9/20261203_211312/00_RESUMO.txt`, os seis logs combinados e as saídas `.stdout.txt`/`.stderr.txt`, hashes SHA-256 e `diagrama_folcstore_dbeaver.png`. O `ddl.sql` e `seed_dml.sql` correspondem ao resumo da execução. Na gravação, ainda será necessário executar DDL/seed em **outro banco novo** e mostrar dois erros nativos controlados.

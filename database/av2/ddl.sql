@@ -1,10 +1,4 @@
--- FOLCSTORE AV2 - MODELO FISICO REVISADO APOS FEEDBACK DO PROFESSOR.
--- Nove tabelas, superclasse Usuario com especializacao sobreposta.
--- Alinhado ao modelo logico e conceitual revisados; nao migra Prisma/Express.
--- EXECUTAR SOMENTE EM UM BANCO DE DADOS POSTGRESQL VAZIO.
 
--- Nove tabelas: usuarios, compradores, artesaos, administradores,
--- enderecos, produtos, pedidos, itens_vendidos e avaliacoes.
 
 BEGIN;
 
