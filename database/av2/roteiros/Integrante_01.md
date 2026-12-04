@@ -1,24 +1,47 @@
-# Integrante 1 — Apresentação do FolcStore e escopo da AV2
+# Integrante 1 — Contexto do FolcStore com demonstração real do frontend
 
-**Tempo reservado:** 00:00–02:00 (~2 minutos; fala mínima de 1min30s)  
-**Identificação no início:** falar o nome completo.  
-**O que mostrar:** Tela inicial do FolcStore se disponível; em seguida árvore database/av2 no VS Code e título da apresentação.
+**Trecho do vídeo:** `00:00–02:00` · **Meta:** aproximadamente dois minutos · **Mínimo obrigatório:** 1min30s · **Dizer o nome completo** ao iniciar.
 
-## Preparação
+## Antes de gravar
 
-Abrir interface apenas se estiver operacional. Não afirmar integração com o PostgreSQL acadêmico: o Prisma/Express é independente nesta entrega.
+1. Prepare o frontend conforme `roteiros/SETUP_FRONTEND_WINDOWS.md` (inclui Windows/PowerShell e teste do `json-server`).
+2. Abra `http://localhost:3000`, confira o catálogo e deixe a busca limpa.
+3. Ensaie a sequência **vitrine → busca `barro` → detalhe de peça → adicionar ao carrinho → abrir o carrinho**. Não entre no checkout; os outros integrantes precisam de tempo para demonstrar o banco.
+4. Deixe o PDF `modelos_revisados/Modelo_Conceitual_Revisado_Grupo.pdf` à mão caso queira mostrar a transição para a modelagem.
 
-## Fala completa sugerida
+## Cronograma de telas e ações
 
-Olá, meu nome é [NOME COMPLETO], e vou apresentar o contexto da entrega de Banco de Dados do FolcStore. Nosso projeto é um marketplace voltado à comercialização de peças artesanais. A ideia é permitir que compradores encontrem produtos, que artesãos publiquem seu catálogo e que a administração consiga atuar sobre o sistema. Para essas funções, não basta mostrar telas: precisamos de dados estruturados e relacionamentos consistentes.
+| Tempo | O que fazer na tela | O que destacar |
+| --- | --- | --- |
+| 00:00–00:20 | Página inicial do FolcStore | Nome completo e problema da visibilidade do artesanato |
+| 00:20–00:45 | Rolagem curta da vitrine | Compradores encontram produtos; artesãos divulgam peças |
+| 00:45–01:05 | Buscar por `barro` | Pesquisa do catálogo funcionando |
+| 01:05–01:25 | Abrir um produto | Dados exibidos: título, preço, descrição e informações disponíveis |
+| 01:25–01:40 | Adicionar ao carrinho e abrir o carrinho | Etapa do fluxo de compra do frontend |
+| 01:40–02:00 | Voltar à vitrine ou mostrar o conceitual | Separação entre demo da interface e validação PostgreSQL; passagem para o integrante 2 |
 
-Na avaliação anterior, apresentamos um modelo conceitual e um modelo lógico. O professor devolveu quatro observações importantes, especialmente a falta de uma superclasse comum para os perfis de usuário, um vínculo redundante entre pedido e artesão, e identificadores que precisavam ficar mais claros. Por isso revisamos a modelagem e reconstruímos a implementação acadêmica.
+## Fala completa sugerida (acompanhar os cliques)
 
-Hoje a nossa versão física utiliza PostgreSQL 17 e contém nove tabelas. Ela registra usuários e seus papéis, endereços, produtos, pedidos, itens vendidos e avaliações. Os scripts do projeto estão organizados em database barra av2. Também preparamos dados inteiramente fictícios e verificações de integridade para demonstrar que as chaves e regras impedem informações inválidas.
+Olá, meu nome é **[NOME COMPLETO]**, e vou apresentar o FolcStore, nosso marketplace voltado à divulgação e comercialização de produtos artesanais. O projeto procura aproximar artesãos e compradores, dando mais visibilidade a peças que muitas vezes dependem de canais dispersos de divulgação.
 
-A aplicação que aparece brevemente na tela serve como contexto visual do FolcStore. É importante distinguir: a base PostgreSQL desta avaliação foi preparada e testada de forma independente, e não estamos afirmando uma integração completa com o Prisma e o frontend. Agora vou passar para o segundo integrante, que explicará como as correções do professor aparecem nos dois modelos revisados.
+Aqui está a interface do nosso produto funcionando. Na página inicial, o comprador consegue visualizar uma vitrine de peças artesanais, com informações de produtos e suas categorias. Vou pesquisar por **barro** para mostrar como o catálogo permite localizar itens de interesse. Agora abro um produto para consultar seus detalhes, como descrição e preço.
 
-## Atenção na gravação
+Também podemos adicionar essa peça ao carrinho. Ao abrir o carrinho, vemos o item selecionado e uma etapa concreta da experiência de compra. Essas telas ajudam a visualizar o negócio que nosso projeto pretende atender: compradores pesquisam, artesãos oferecem produtos e o sistema precisa organizar pedidos e avaliações sem perder informações.
 
-Tempo-alvo ~2min. Não se alongar na interface; reservar pelo menos 1min30s para a própria fala.
+Mas nesta disciplina não basta apresentar a interface. O foco da nossa AV2 é a **estrutura física do banco de dados**. Por isso, revisamos os modelos após o feedback do professor e implementamos, separadamente, uma base acadêmica PostgreSQL com **nove tabelas** e dados fictícios consistentes.
 
+É importante distinguir os ambientes: a interface desta demonstração usa uma API local de demonstração; não estamos dizendo que esse carrinho grava no PostgreSQL acadêmico. Nas próximas partes, o grupo mostrará os relacionamentos, os scripts e as validações reais do banco. Passo agora para o segundo integrante, que explicará as correções realizadas na modelagem.
+
+## Avisos de gravação
+
+- Leia o texto enquanto **executa os cliques**; a interface deve aparecer **em funcionamento**, não apenas em captura de tela.
+- Ensaie com cronômetro; ajuste a velocidade para ficar aproximadamente entre 1min55s e 2min05s. Se estiver longo, encurte a rolagem da vitrine, não a explicação técnica.
+- Não afirme integração da interface com o PostgreSQL acadêmico: o frontend desta demonstração utiliza `json-server`.
+- Se uma página demorar, continue explicando o propósito da funcionalidade sem inventar resultados.
+
+## Arquivos de apoio nesta pasta
+
+- `roteiros/SETUP_FRONTEND_WINDOWS.md` e `.pdf`: instalação, inicialização e testes de conectividade.
+- `roteiros/FRONTEND_ORIGEM_E_LIMITACOES.md`: cópia **anteriormente fornecida**, para ensaio local quando o frontend atual não estiver disponível.
+- `modelos_revisados/Modelo_Conceitual_Revisado_Grupo.pdf`: passagem para a parte de modelagem.
+- `diagrama_folcstore_dbeaver.png`: referência para os integrantes seguintes.
