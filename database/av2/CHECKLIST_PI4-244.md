@@ -1,17 +1,31 @@
-# Checklist — AV2 do modelo efetivamente entregue
+# Checklist de entrega — FolcStore AV2 — 9 tabelas
 
-- [ ] Confirmar que `Conceptual model - BRMW.pdf` e `Logic model - BRMW.pdf` são os modelos do Módulo 1 a usar.
-- [ ] Revisar a única decisão complementar: `avaliacoes.id_pedido` é PK/FK, pois o lógico omitiu indicação de PK.
-- [ ] Abrir `database/av2/ddl.sql` e confirmar as 8 tabelas (sem `usuarios`, `carrinhos`, `imagens_produto` ou `postagens`).
-- [ ] Confirmar `enderecos` e `itens_vendidos` com chaves primárias compostas.
-- [ ] Manter `pedidos.id_artesao` e atributos de endereço dentro de `pedidos`.
-- [ ] Preparar um **novo** PostgreSQL database para não misturar com o esquema anterior.
-- [ ] Executar `ddl.sql` e `verificar_modelo.sql` sem erros.
-- [ ] Executar `seed_dml.sql` e `verificar_povoamento.sql` sem erros.
-- [ ] Confirmar 8 tabelas, 53 registros e ao menos 3 linhas em cada.
-- [ ] Executar `testes_integridade.sql` e `testes_povoamento.sql`.
-- [ ] Registrar no vídeo dois `ERROR:` *esperados* (`erro_check_visivel.sql` e `erro_fk_visivel.sql`).
-- [ ] Mostrar a aplicação apenas como contexto; não alegar integração ao PostgreSQL acadêmico sem demonstração real.
-- [ ] Distribuir ~14 minutos entre os 7, cada um falando ≥1m30s e identificando-se.
-- [ ] Enviar `ddl.sql` e `seed_dml.sql` e link do vídeo até 07/12/2026.
-- [ ] Não incluir `.env`, credenciais, nem logs do modelo anterior como se fossem atuais.
+**Referência:** feedback do professor (nota anterior 8,0) e modelos revisados; prazo 07/12/2026.
+
+## Concluído e demonstrado no terminal do grupo em 03/12/2026
+
+- [x] SQL de 9 tabelas, sem relação direta `pedidos.id_artesao`.
+- [x] Superclasse `usuarios` e três especializações; sobreposição demonstrada pelo usuário 201.
+- [x] Identificadores próprios de `avaliacoes` e `itens_vendidos`; PK composta `enderecos`.
+- [x] `ddl.sql` e `seed_dml.sql` com `COMMIT` no PostgreSQL 17.
+- [x] 54 registros fictícios distribuídos em 9 tabelas; ao menos 3 por tabela.
+- [x] `verificar_modelo.sql`, `verificar_povoamento.sql` e ambos os testes negativos controlados aprovados.
+- [x] Arquivos de logs das quatro verificações gravados em `evidencias_revisado9/` na máquina do grupo.
+- [x] Diagrama de 9 tabelas exibido no DBeaver e revisado visualmente no chat.
+
+## Ainda necessário concluir
+
+- [ ] Executar `salvar_evidencias_revisado9.ps1` em banco novo e confirmar `00_RESUMO.txt` com 6/6 OK.
+- [ ] Versionar logs integrais dessa execução (DDL, seed, verificações, testes) com hashes; **não** misturar logs de modelos antigos.
+- [ ] Salvar o PNG exportado do DBeaver no caminho `database/av2/diagrama_folcstore_dbeaver.png`.
+- [ ] Inserir na pasta de modelos os **PDFs revisados** (conceitual mais recente do grupo e lógico sem a caixa “regra importante”) e retirar arquivos históricos confundíveis.
+- [ ] Atualizar a documentação e os sete roteiros e fazer commit, sem incluir `.env.postgres`.
+- [ ] Distribuir os sete roteiros individuais e ensaiar os tempos: cada membro fala pelo menos 1m30s; total 10–15min.
+- [ ] Criar banco novo e vazio exclusivo da filmagem; gravar o DDL/seed e os dois erros nativos esperados.
+- [ ] Conferir áudio, legibilidade, nomes, acesso ao vídeo e arquivos SQL exigidos; enviar até 07/12/2026.
+
+## Atenção a limites
+
+- O Prisma/Express não foi migrado ao banco acadêmico; dizer isso claramente.
+- Total de pedido, presença de itens e especialização total são **conferidos no seed**, não garantidos universalmente por triggers no DDL.
+- `ROLLBACK` ao fim de teste negativo controlado significa reversão intencional. `stderr` vazio em DDL/seed não é erro.

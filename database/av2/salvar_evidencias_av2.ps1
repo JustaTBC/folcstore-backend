@@ -61,9 +61,9 @@ try {
 
     $stages = @(
         @('01_ddl', 'ddl.sql', 'COMMIT'),
-        @('02_verificar_modelo', 'verificar_modelo.sql', 'OK: 8 tabelas'),
+        @('02_verificar_modelo', 'verificar_modelo.sql', 'OK: 9 tabelas'),
         @('03_seed_dml', 'seed_dml.sql', 'COMMIT'),
-        @('04_verificar_povoamento', 'verificar_povoamento.sql', 'OK: 42 registros'),
+        @('04_verificar_povoamento', 'verificar_povoamento.sql', 'OK: 54 registros'),
         @('05_testes_integridade', 'testes_integridade.sql', 'ROLLBACK'),
         @('06_testes_povoamento', 'testes_povoamento.sql', 'ROLLBACK')
     )
@@ -113,7 +113,7 @@ try {
     }
 
     $summary.Add('')
-    $summary.Add('Verificacao extra: contagem de linhas no seed deve ser 42, com >=3 por tabela.')
+    $summary.Add('Verificacao extra: contagem de linhas no seed deve ser 54, com >=3 por tabela.')
     $summary.Add('Os logs antigos em database/av2/logs/ NAO foram sobrescritos.')
     $summary.Add('NENHUM dado foi inserido no banco original folcstore.')
     $summary.Add('')

@@ -1,77 +1,77 @@
-# PI4-244 — Setup e vídeo do modelo entregue (8 entidades)
+# PI4-244 — Guia de gravação e entrega da AV2 (modelo revisado de 9 tabelas)
 
-O vídeo de 10–15 minutos deverá mostrar o SQL **correspondente aos PDFs entregues** (não o SQL de 13 tabelas da versão anterior). Todos os 7 integrantes falam pelo menos 1min30s, com nome completo.
+**Entrega:** 07/12/2026. **Vídeo:** 10 a 15 minutos, 7 integrantes, cada um com pelo menos 1min30s de fala identificada. Roteiro-alvo: 14 minutos.
 
-## 1. Pré-requisitos Windows
+## O que já foi testado
 
-- Docker Desktop instalado e iniciado; `docker --version` e `docker compose version` devem funcionar.
-- Repositório extraído e aberto no VS Code, na **raiz** onde está `compose.postgres.yaml`.
-- PostgreSQL 17 via Docker Compose.
-- DBeaver opcional para mostrar as tabelas e suas relações.
+PostgreSQL 17/Docker; o banco `folcstore_av2_entregue_revisado9` recebeu 9 tabelas e 54 linhas. No terminal do grupo, foram aprovados seis scripts: DDL, estrutura, seed, povoamento e dois testes negativos reversíveis. **Não repetir DDL/seed nessa base.** Ela permanece útil para DBeaver e consultas.
 
-Se ainda não houver `.env.postgres` na raiz, copie `postgres.example.env` e substitua `SUBSTITUA_POR_SENHA_FORTE` por uma senha local. **Não inclua `.env.postgres` na entrega.**
+## Gravar evidências definitivas antes do vídeo
 
-```powershell
-Copy-Item postgres.example.env .env.postgres
-# Editar a senha no .env.postgres
-# Rodar na raiz do backend:
-docker compose --env-file .env.postgres -f compose.postgres.yaml up -d postgres
-```
-
-## 2. Preparar banco de DEMONSTRAÇÃO separado
+1. Na raiz do repositório, com Docker Desktop ativo, execute:
 
 ```powershell
-.\database\av2\preparar_demo.ps1
+docker compose --env-file .env.postgres -f compose.postgres.yaml ps
+powershell -NoProfile -ExecutionPolicy Bypass -File .\database\av2\salvar_evidencias_revisado9.ps1
 ```
 
-Essa rotina **não altera** o database `folcstore` já existente. Cria `folcstore_av2_entregue` vazio e copia os scripts para o contêiner. Se PowerShell bloquear o `.ps1`, após revisar o conteúdo, é possível usar somente na sessão atual `Set-ExecutionPolicy -Scope Process Bypass` ou executar o procedimento manual de cópia indicado abaixo.
+2. O script prepara um banco **novo**, `folcstore_av2_entregue_evidencias9`, copia para ele as versões atuais dos SQL e executa os seis scripts uma única vez.
+3. Verifique o `00_RESUMO.txt` na pasta `database/av2/evidencias_revisado9/<data_hora>/`. Devem constar 6/6 comandos OK; anexar os arquivos de saída combinada ao GitHub, sem credenciais.
+4. Se esse nome já existir, execute o script com `-Database folcstore_av2_entregue_evidencias9b`. **Nunca excluir, sobrescrever ou reutilizar** um banco povoado para repetir a criação.
 
-O script, por segurança, **não recria nem destrói** um database que já exista. Para ensaio posterior, execute com `-Database folcstore_av2_entregue_demo_2`.
+## Conexão DBeaver
 
-## 3. Execução para mostrar na gravação
+- Host: `127.0.0.1`; porta: `5433` (ou valor de `POSTGRES_PORT`); banco: `folcstore_av2_entregue_revisado9`; usuário: `folcstore`; senha: `.env.postgres` local.
+- Abra `Schemas → public → Tables → ER Diagram`. Exporte as **9 tabelas** para `database/av2/diagrama_folcstore_dbeaver.png`.
+- Mostre as PKs próprias de `avaliacoes` e `itens_vendidos`, a PK composta em `enderecos`, a superclasse e três FKs de especialização, e a ausência de `pedidos.id_artesao`.
 
-Todos os comandos abaixo são executados no PowerShell **na raiz do backend**:
+## Preparar uma demonstração de criação ao vivo
+
+O banco das evidências estará povoado. Para gravar a execução desde o início, prepare **outro banco ainda não existente**:
 
 ```powershell
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore_av2_entregue -c "\dt"
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore_av2_entregue -v ON_ERROR_STOP=1 -f /tmp/pi4244_ddl.sql
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore_av2_entregue -v ON_ERROR_STOP=1 -f /tmp/pi4244_verificar_modelo.sql
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore_av2_entregue -v ON_ERROR_STOP=1 -f /tmp/pi4244_seed_dml.sql
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore_av2_entregue -v ON_ERROR_STOP=1 -f /tmp/pi4244_verificar_povoamento.sql
+powershell -NoProfile -ExecutionPolicy Bypass -File .\database\av2\preparar_demo.ps1 -Database folcstore_av2_entregue_demo9
 ```
 
-Para rodar os testes com mensagens `NOTICE: OK`:
+Na gravação, na raiz do repositório:
 
 ```powershell
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore_av2_entregue -v ON_ERROR_STOP=1 -f /tmp/pi4244_testes_integridade.sql
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore_av2_entregue -v ON_ERROR_STOP=1 -f /tmp/pi4244_testes_povoamento.sql
+$base = 'folcstore_av2_entregue_demo9'
+$etapas = @('ddl.sql','verificar_modelo.sql','seed_dml.sql','verificar_povoamento.sql','testes_integridade.sql','testes_povoamento.sql')
+foreach ($f in $etapas) {
+  docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d $base -v ON_ERROR_STOP=1 -f "/tmp/pi4244_$f"
+  if ($LASTEXITCODE -ne 0) { throw "Erro inesperado em $f" }
+}
 ```
 
-Dois testes obrigatórios de falha **nativa** (é correto que cada comando termine com `ERROR:`):
+Se `demo9` já existir, use outro nome permitido (por exemplo, `folcstore_av2_entregue_demo9b`) e altere `$base`. Não reexecute DDL/seed na mesma base.
+
+## Falhas nativas para o integrante 7
+
+O **preço negativo** deve provocar `ERROR: ... ck_produtos_preco`; o **artesão inexistente** deve provocar `ERROR: ... fk_produtos_artesaos`. Esses dois comandos devem terminar em falha; não são parte do laço acima:
 
 ```powershell
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore_av2_entregue -v ON_ERROR_STOP=1 -f /tmp/pi4244_erro_check_visivel.sql
-docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d folcstore_av2_entregue -v ON_ERROR_STOP=1 -f /tmp/pi4244_erro_fk_visivel.sql
+$base = 'folcstore_av2_entregue_demo9'
+docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d $base -v ON_ERROR_STOP=1 -f /tmp/pi4244_erro_check_visivel.sql
+docker compose --env-file .env.postgres -f compose.postgres.yaml exec -T postgres psql -U folcstore -d $base -v ON_ERROR_STOP=1 -f /tmp/pi4244_erro_fk_visivel.sql
 ```
 
-**Se não for usar o `.ps1`:** após criar o novo database vazio com `psql -d postgres -c "CREATE DATABASE folcstore_av2_entregue;"`, copie cada arquivo com `docker compose --env-file .env.postgres -f compose.postgres.yaml cp database/av2/ddl.sql postgres:/tmp/pi4244_ddl.sql` (repita para seed e verificadores). Depois rode os comandos acima.
+O comando de falha proposital pode produzir `exit code` diferente de zero; explique isso no vídeo. Como o INSERT é rejeitado, nenhum registro inválido persiste.
 
-## 4. DBeaver
+## Divisão de falas (14 minutos)
 
-1. Em **Nova conexão > PostgreSQL**, preencher Host: `127.0.0.1`, Porta: `5433`, Banco: `folcstore_av2_entregue`, Usuário: `folcstore` e senha de `.env.postgres`.
-2. Clicar **Testar conexão**, **Concluir**.
-3. Expandir `Schemas > public > Tables`. Depois do DDL deverão aparecer **8 tabelas**.
-4. Abrir `enderecos` para ver a chave composta, `itens_vendidos` para ver a N:M e `avaliacoes` para ver `id_pedido` como PK/FK.
-5. Para diagrama, selecionar as tabelas e utilizar a opção **ER Diagram** do DBeaver.
+| Integrante | Intervalo | Demonstração |
+|---|---|---|
+| 1 | 00:00–02:00 | Contexto FolcStore e breve tela da aplicação (sem afirmar integração ao SQL acadêmico) |
+| 2 | 02:00–04:00 | Feedback docente, modelos e especialização sobreposta |
+| 3 | 04:00–06:00 | ER Diagram real, nove tabelas e nove FKs |
+| 4 | 06:00–08:00 | DDL, constraints, tipos, alterações-chave |
+| 5 | 08:00–10:00 | Seed, 54 linhas, JOIN de produtos/artesãos e sobreposição |
+| 6 | 10:00–12:00 | Execução real de DDL + seed em banco novo e validações |
+| 7 | 12:00–14:00 | Dois erros nativos de integridade e conclusão |
 
-## 5. Divisão de 7 integrantes (14 minutos)
+Roteiros completos com falas e instruções em `database/av2/roteiros/`. Substitua modelos e evidências antigas por versões revisadas; não apresente logs das 8 ou 13 tabelas como prova da versão atual.
 
-- **Integrante 1, 0–2 min:** contextualização + demonstração breve da aplicação. **Avisar que a aplicação e o SQL acadêmico são ambientes diferentes**, se necessário.
-- **Integrante 2, 2–4 min:** exibir os dois PDFs realmente entregues e contar as 8 entidades.
-- **Integrante 3, 4–6 min:** mostrar no DBeaver as chaves compostas (`enderecos`, `itens_vendidos`) e avaliação 1:0..1.
-- **Integrante 4, 6–8 min:** mostrar DDL no VS Code e explicar `NUMERIC(12,2)`, `VARCHAR(8)`, `CHECK`, `UNIQUE`, `ON DELETE`.
-- **Integrante 5, 8–10 min:** mostrar seed DML e consultas com comprador, artesão, pedido, produto e total.
-- **Integrante 6, 10–12 min:** execução de DDL, validação de 8 tabelas, seed e verificação de povoamento.
-- **Integrante 7, 12–14 min:** dois erros esperados (`CHECK` e `FK`), explicar integridade e concluir.
+## Arquivos de entrega e cuidados
 
-Os dados originais de 13 tabelas e seus logs não representam esta nova versão e **não devem ser mostrados como prova dos oito modelos**. Gere novas evidências.
+Enviar scripts SQL exigidos, documentação/diagramas e o link do vídeo acessível ao docente conforme instruções da disciplina. Não divulgar `.env.postgres`, hashes/credenciais reais ou arquivos de configuração pessoais. Não alterar o Prisma nem afirmar integração sem comprovação.

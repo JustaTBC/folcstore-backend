@@ -1,46 +1,38 @@
-# PI4-242 — Modelo físico PostgreSQL com base nos modelos entregues
+# PI4-242 — Modelo físico PostgreSQL revisado (9 tabelas)
 
-**Fontes de verdade:** `Conceptual model - BRMW.pdf` e `Logic model - BRMW.pdf`, ambos exportados em 08/10/2026. Esta é uma **nova** versão acadêmica do SQL, baseada nos PDFs que efetivamente foram entregues no Módulo 1. Substitui o modelo acadêmico anterior de 13 tabelas. **Não altera o Prisma legado da aplicação.**
+## Objetivo e vínculo com o feedback docente
 
-## Entidades mapeadas (8 tabelas)
+A primeira versão de modelos conceitual/lógico recebeu nota 8,0, com quatro pontos: administrador sem função aparente, relação redundante Artesão–Pedido, falta de generalização, e identificação insuficiente em Avaliação/Itens Vendidos. O novo DDL da pasta `database/av2` aplica as decisões seguintes:
 
-| PDF lógico | PostgreSQL | Identificação / relação |
+| Feedback | Implementação revisada |
+|---|---|
+| Administrador isolado | `administradores.id_usuario` é PK/FK de `usuarios.id` |
+| Relação direta Artesão–Pedido | `pedidos` **não** possui `id_artesao`; artesão é obtido por `pedidos → itens_vendidos → produtos → artesaos` |
+| Generalização/especialização | `usuarios` (nome, email, senha) com subclasses `compradores`, `artesaos` e `administradores` |
+| Identificadores | PK independente `avaliacoes.id` e PK independente `itens_vendidos.id_item_vendido` |
+
+A especialização é **sobreposta**: a mesma chave de `usuarios` pode aparecer em mais de uma subclasse. O seed demonstra usuário `201` simultaneamente comprador e artesão. A especialização **total** (todo usuário deve possuir ao menos um papel) é conferida no seed pelo validador, mas não está integralmente garantida por uma constraint declarativa de esquema; implementar garantia universal exigiria lógica adicional.
+
+## Estrutura do esquema
+
+| Tabela | Chave primária | Principais vínculos/regras |
 |---|---|---|
-| Comprador | `compradores` | PK `id`; `email` UNIQUE |
-| Artesao | `artesaos` | PK `id`; `email` UNIQUE |
-| Administrador | `administradores` | PK `id`; `email` UNIQUE; sem FK (o PDF não liga essa entidade a outras) |
-| Endereco | `enderecos` | PK composta (`id_comprador`, `numerador`), FK para comprador |
-| Produto | `produtos` | PK `id`, FK `id_artesao` para artesão |
-| Pedido | `pedidos` | PK `id`; FKs diretas `id_artesao` e `id_comprador`; atributos de entrega embutidos |
-| ItensVendidos | `itens_vendidos` | PK composta (`id_pedido`,`id_produto`), ambas FKs |
-| Avaliacao | `avaliacoes` | PK e FK `id_pedido`: no máximo uma avaliação por pedido |
+| `usuarios` | `id` | `email` UNIQUE |
+| `compradores` | `id_usuario` | FK → usuarios |
+| `artesaos` | `id_usuario` | FK → usuarios; biografia |
+| `administradores` | `id_usuario` | FK → usuarios |
+| `enderecos` | (`id_comprador`, `numerador`) | FK → compradores; CEP em 8 dígitos |
+| `produtos` | `id` | FK → artesaos; estoque ≥ 0; preço > 0 |
+| `pedidos` | `id` | FK → compradores; status textual e total ≥ 0; endereço copiado no pedido |
+| `itens_vendidos` | `id_item_vendido` | FK → pedidos e produtos; UNIQUE (`id_pedido`,`id_produto`); quantidade > 0 |
+| `avaliacoes` | `id` | FK → pedidos; UNIQUE (`id_pedido`); nota 1 a 5 |
 
-## Decisões para tornar o modelo lógico executável
+**Total estrutural observado:** 9 PKs, 9 FKs, 22 restrições CHECK e 3 UNIQUE, além de quatro índices adicionais. Valores monetários usam `NUMERIC(12,2)`; CEP, `VARCHAR(8)`; `pedidos.status`, `VARCHAR(30)` com domínio de seis valores (`PENDENTE`, `CONFIRMADO`, `EM_PREPARACAO`, `ENVIADO`, `ENTREGUE`, `CANCELADO`). Não usar números de status da versão anterior.
 
-1. **Não há `usuarios`:** Comprador, Artesao e Administrador são entidades independentes nos PDFs. O modelo antigo tinha supertipo; **não** foi preservado nesta AV2.
-2. **Endereços são dependentes do comprador:** `Endereco.numerador` + `Endereco.idComprador` compõem a PK, conforme as marcações no diagrama lógico. A coluna `numerador` identifica um endereço *dentro de cada comprador*.
-3. **Pedido guarda rua, bairro, número, CEP, cidade e complemento:** exatamente como atributos de Pedido no modelo lógico. Não há FK de Pedido para Endereco. Assim, a entrega pode ter uma fotografia do endereço no momento da compra; a tabela Endereco serve como cadastro de endereços do comprador.
-4. **Avaliação:** o diagrama lógico contém `idPedido` como FK, mas **não marca nenhuma PK**. Para atender ao requisito de integridade de entidade e à cardinalidade Pedido (1) / Avaliação (0..1), `id_pedido` foi declarado também PK. Essa é a única regularização estrutural indispensável.
-5. **Valores monetários:** `preco`, `valor_total` e `valor_unitario` usam `NUMERIC(12,2)` no PostgreSQL, em vez de `INT` dos desenhos, seguindo a orientação da AV2.
-6. **CEP:** usa `VARCHAR(8)`, em vez de INT no desenho, para preservar zeros à esquerda e validar oito dígitos.
-7. **Status do pedido:** no desenho é `INT`, sem enumeração definida. O SQL mantém `INTEGER` e atribui o domínio `0=PENDENTE`, `1=CONFIRMADO`, `2=EM_PREPARACAO`, `3=ENVIADO`, `4=ENTREGUE`, `5=CANCELADO` com CHECK.
-8. **Data:** o `DATETIME` do modelo foi convertido para `TIMESTAMPTZ`.
-9. **Senhas:** o seed guarda **marcadores fictícios** em vez de credenciais reais. Em uma aplicação real, armazenaríamos hashes de senha corretamente gerados.
-10. **Restrições:** chaves `pk_*`, `fk_*`, `uq_*` e `ck_*` são nomeadas; FKs de pedidos, produtos e itens usam `ON DELETE RESTRICT` para não apagar registros históricos por acidente, `enderecos` e `avaliacoes` usam `CASCADE` em relação à sua entidade identificadora.
+**Nuance importante:** depois de remover `pedidos.id_artesao`, um pedido **pode** reunir itens de diferentes artesãos. A consulta junta cada item ao artesão do respectivo produto. Os totais e a exigência de ao menos um item por pedido são validados pelos scripts de auditoria; o DDL isoladamente não os obriga em todas as operações futuras (não há triggers específicos para isso).
 
-## Relações garantidas
+## Execução segura
 
-- Comprador 1:N Endereco — PK composta + FK.
-- Comprador 1:N Pedido — FK.
-- Artesao 1:N Produto — FK.
-- Artesao 1:N Pedido — FK direta, exigida pelo desenho.
-- Pedido N:M Produto — tabela associativa `itens_vendidos`.
-- Pedido 1:0..1 Avaliacao — `id_pedido` como PK/FK.
+O DDL deve ser executado **uma única vez em um banco novo e vazio**; sua guarda bloqueia banco com tabelas. Crie outro banco isolado via `preparar_demo.ps1` e, depois, execute `ddl.sql` com `ON_ERROR_STOP=1`. Veja `README_PI4-244.md` e `RELATORIO_VALIDACAO_REVISADO9.md`.
 
-## Restrições multi-tabela não implementadas com trigger
-
-A modelagem física deixa intencionalmente para consultas/testes e/ou para a aplicação duas regras cruzadas: (a) `pedidos.valor_total = SUM(itens_vendidos.quantidade * valor_unitario)` e (b) o `id_artesao` do produto coincidir com o `id_artesao` do pedido onde foi vendido. Ambas são validadas no `verificar_povoamento.sql` para os dados da demonstração. Restrições `CHECK` convencionais não podem consultar outras tabelas, e a AV2 não exige obrigatoriamente triggers.
-
-Também não há trigger que impeça avaliar um pedido não entregue; os dados do seed só avaliam pedidos entregues e a verificação confirma isso. O diagrama não explicita essa regra.
-
-**Importante:** a UI/Express/Prisma presentes no mesmo repositório representam uma evolução distinta da aplicação. A execução da AV2 usa **PostgreSQL isolado** e os scripts desta pasta; não rodar `prisma db push`/`prisma migrate` no banco da AV2.
+O Prisma/Express permanece em outra camada do repositório; nenhum arquivo da aplicação foi migrado por estes scripts acadêmicos.
