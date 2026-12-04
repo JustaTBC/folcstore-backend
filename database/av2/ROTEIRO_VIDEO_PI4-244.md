@@ -15,3 +15,7 @@
 Os dois diagramas atuais estão em `modelos_revisados/`; os antigos constam em `modelos_historicos/` apenas para histórico. As falas completas estão em `roteiros/Integrante_01.md` a `roteiros/Integrante_07.md` e também disponíveis em Word. A fala do apresentador 6 usa um banco **novo** separado daquele que já foi povoado. O apresentador 7 mostra dois `ERROR:` intencionais; eles não significam falha do trabalho.
 
 **Nota de transparência:** não afirmar integração do frontend ao PostgreSQL acadêmico: o Prisma/Express da aplicação segue separado. Não alegar que triggers validam totais ou um papel obrigatório para todo usuário; o conjunto de testes apenas verifica os dados carregados.
+
+## Demonstração da interface pelo Integrante 1
+
+O Integrante 1 fará em ~2 minutos uma demonstração **ao vivo no navegador** do frontend FolcStore: abrir catálogo, buscar `barro`, consultar detalhes e adicionar um item ao carrinho. Preparar o frontend local antes da gravação (`npm ci`, `.env.local`, `running-db.json`, `npm run dev:full`). Consultar `roteiros/SETUP_FRONTEND_WINDOWS.md`. **A UI utiliza uma API fake `json-server`; ela não está comprovadamente integrada ao PostgreSQL acadêmico da AV2**.

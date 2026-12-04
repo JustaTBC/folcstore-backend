@@ -55,7 +55,7 @@ O comando de falha proposital pode produzir `exit code` diferente de zero; expli
 
 | Integrante | Intervalo | Demonstração |
 |---|---|---|
-| 1 | 00:00–02:00 | Contexto FolcStore e breve tela da aplicação (sem afirmar integração ao SQL acadêmico) |
+| 1 | 00:00–02:00 | Contexto e **demonstração ao vivo do frontend** (catálogo, busca, detalhe e carrinho; API fake separada do SQL acadêmico) |
 | 2 | 02:00–04:00 | Feedback docente, modelos e especialização sobreposta |
 | 3 | 04:00–06:00 | ER Diagram real, nove tabelas e nove FKs |
 | 4 | 06:00–08:00 | DDL, constraints, tipos, alterações-chave |
@@ -68,3 +68,7 @@ Roteiros completos com falas e instruções em `database/av2/roteiros/`. Apresen
 ## Arquivos de entrega e cuidados
 
 Enviar scripts SQL exigidos, documentação/diagramas e o link do vídeo acessível ao docente conforme instruções da disciplina. Não divulgar `.env.postgres`, hashes/credenciais reais ou arquivos de configuração pessoais. Não alterar o Prisma nem afirmar integração sem comprovação.
+
+## Setup do frontend para o integrante 1
+
+O backend deste repositório não contém o frontend. O responsável deve obter o projeto Next.js do frontend da equipe, configurar `.env.local` para `http://localhost:3001`, preparar `running-db.json` e iniciar `npm run dev:full` **antes da gravação**. Ver `roteiros/SETUP_FRONTEND_WINDOWS.md` para comandos Windows completos e observações de incompatibilidade de `cp` no PowerShell. A demonstração usa `json-server` local, não o banco PostgreSQL da AV2.
