@@ -1,4 +1,4 @@
--- FOLCSTORE AV2 - dados integralmente ficticios para o modelo de 8 tabelas.
+-- FOLCSTORE AV2 - dados integralmente ficticios para o modelo revisado de 9 tabelas.
 -- Rodar SOMENTE apos ddl.sql em banco vazio. Os valores de senha sao placeholders,
 -- nao hashes de autenticacao validos; nao utilizar os dados em producao.
 
@@ -24,22 +24,22 @@ END
 $guard$;
 
 -- 1. Usuarios (superclasse)
-INSERT INTO usuarios (id, nome, email, senha, ativo, data_cadastro) VALUES
-    (101, 'Pessoa Ficticia Compradora 101', 'comprador01@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (102, 'Pessoa Ficticia Comprador 102', 'comprador02@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (103, 'Pessoa Ficticia Comprador 103', 'comprador03@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (104, 'Pessoa Ficticia Comprador 104', 'comprador04@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (201, 'Atelie Barro Inventado', 'artesao01@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (202, 'Oficina Trama Ficticia', 'artesao02@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (203, 'Tear do Horizonte Imaginario', 'artesao03@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (204, 'Oficina Semente do Sertao', 'artesao04@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (301, 'Pessoa Ficticia Administracao 301', 'admin01@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (302, 'Pessoa Ficticia Administracao 302', 'admin02@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03'),
-    (303, 'Pessoa Ficticia Administracao 303', 'admin03@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN', TRUE, '2026-09-01 09:00:00-03');
+INSERT INTO usuarios (id, nome, email, senha) VALUES
+    (101, 'Pessoa Ficticia Compradora 101', 'comprador01@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (102, 'Pessoa Ficticia Comprador 102', 'comprador02@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (103, 'Pessoa Ficticia Comprador 103', 'comprador03@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (104, 'Pessoa Ficticia Comprador 104', 'comprador04@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (201, 'Atelie Barro Inventado', 'artesao01@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (202, 'Oficina Trama Ficticia', 'artesao02@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (203, 'Tear do Horizonte Imaginario', 'artesao03@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (204, 'Oficina Semente do Sertao', 'artesao04@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (301, 'Pessoa Ficticia Administracao 301', 'admin01@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (302, 'Pessoa Ficticia Administracao 302', 'admin02@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN'),
+    (303, 'Pessoa Ficticia Administracao 303', 'admin03@example.test', 'HASH_DEMO_NAO_UTILIZAR_EM_LOGIN');
 
 -- 2. Especializacoes
 INSERT INTO compradores (id_usuario) VALUES
-    (101), (102), (103), (104);
+    (101), (102), (103), (104), (201); -- usuario 201 e comprador E artesao (sobreposicao)
 
 INSERT INTO artesaos (id_usuario, biografia) VALUES
     (201, 'Producao manual em argila e ceramica decorativa.'),
@@ -47,17 +47,15 @@ INSERT INTO artesaos (id_usuario, biografia) VALUES
     (203, 'Tecelagem manual em algodao para casa e decoracao.'),
     (204, 'Entalhe em madeira e sementes artesanais.');
 
-INSERT INTO administradores (id_usuario, nivel_acesso) VALUES
-    (301, 'OPERACIONAL'),
-    (302, 'SUPERVISOR'),
-    (303, 'GERAL');
+INSERT INTO administradores (id_usuario) VALUES
+    (301), (302), (303);
 
 -- 3. Enderecos
 INSERT INTO enderecos (numerador, id_comprador, rua, numero, bairro, cidade, cep, complemento) VALUES
-    (601, 101, 'Rua Ficticia das Artes', 10, 'Bairro Exemplo 1', 'Recife', '50000000', 'Predio de demonstracao'),
-    (602, 102, 'Travessa Imaginaria do Mercado', 25, 'Bairro Exemplo 2', 'Olinda', '53000000', NULL),
-    (603, 103, 'Alameda de Demonstracao', 30, 'Bairro Exemplo 3', 'Caruaru', '55000000', 'Casa ficticia'),
-    (604, 101, 'Rua Cenario do Artesanato', 50, 'Bairro Exemplo 4', 'Recife', '51000000', 'Endereco adicional de teste');
+    (1, 101, 'Rua Ficticia das Artes', 10, 'Bairro Exemplo 1', 'Recife', '50000000', 'Predio de demonstracao'),
+    (1, 102, 'Travessa Imaginaria do Mercado', 25, 'Bairro Exemplo 2', 'Olinda', '53000000', NULL),
+    (1, 103, 'Alameda de Demonstracao', 30, 'Bairro Exemplo 3', 'Caruaru', '55000000', 'Casa ficticia'),
+    (2, 101, 'Rua Cenario do Artesanato', 50, 'Bairro Exemplo 4', 'Recife', '51000000', 'Endereco adicional de teste');
 
 -- 4. Produtos (vinculo com artesao ocorre aqui)
 INSERT INTO produtos (id, nome, descricao, estoque, preco, id_artesao) VALUES
@@ -80,29 +78,29 @@ INSERT INTO pedidos (id, data, status, valor_total, rua, numero, bairro, cidade,
     (1305, '2026-11-07 10:00:00-03', 'PENDENTE', 68.50, 'Rua Ficticia das Artes', 10, 'Bairro Exemplo 1', 'Recife', '50000000', NULL, 102),
     (1306, '2026-11-10 10:00:00-03', 'CANCELADO', 45.00, 'Alameda de Demonstracao', 30, 'Bairro Exemplo 3', 'Caruaru', '55000000', NULL, 103);
 
--- 6. Itens vendidos (PK composta: id_pedido, id_produto)
-INSERT INTO itens_vendidos (id_pedido, id_produto, quantidade, valor_unitario) VALUES
-    (1301, 1001, 1, 89.90),
-    (1301, 1002, 1, 149.90),
-    (1302, 1004, 2, 68.00),
-    (1302, 1005, 2, 30.00),
-    (1303, 1006, 1, 129.00),
-    (1304, 1008, 1, 45.00),
-    (1304, 1009, 1, 55.00),
-    (1305, 1003, 1, 68.50),
-    (1306, 1008, 1, 45.00);
+-- 6. Itens vendidos (identificador proprio, par pedido/produto unico)
+INSERT INTO itens_vendidos (id_item_vendido, id_pedido, id_produto, quantidade, valor_unitario) VALUES
+    (2001, 1301, 1001, 1, 89.90),
+    (2002, 1301, 1002, 1, 149.90),
+    (2003, 1302, 1004, 2, 68.00),
+    (2004, 1302, 1005, 2, 30.00),
+    (2005, 1303, 1006, 1, 129.00),
+    (2006, 1304, 1008, 1, 45.00),
+    (2007, 1304, 1009, 1, 55.00),
+    (2008, 1305, 1003, 1, 68.50),
+    (2009, 1306, 1008, 1, 45.00);
 
--- 7. Avaliacoes (PK id e FK para pedidos)
-INSERT INTO avaliacoes (id, nota, texto_avaliacao, data, id_pedido) VALUES
-    (1501, 5, 'Bom acabamento para uma peca artesanal ficticia.', '2026-09-25 09:00:00-03', 1301),
-    (1502, 4, 'Entrega dentro do prazo previsto.', '2026-10-12 09:30:00-03', 1302),
-    (1503, 5, 'Qualidade adequada ao pedido.', '2026-10-28 10:00:00-03', 1303);
+-- 7. Avaliacoes (PK id e UNIQUE(id_pedido) para no maximo uma por pedido)
+INSERT INTO avaliacoes (id, nota, texto_avaliacao, id_pedido) VALUES
+    (1501, 5, 'Bom acabamento para uma peca artesanal ficticia.', 1301),
+    (1502, 4, 'Entrega dentro do prazo previsto.', 1302),
+    (1503, 5, 'Qualidade adequada ao pedido.', 1303);
 
 -- Ajuste das sequencias IDENTITY
 SELECT setval(pg_get_serial_sequence('public.usuarios', 'id'), (SELECT MAX(id) FROM public.usuarios), true);
-SELECT setval(pg_get_serial_sequence('public.enderecos', 'numerador'), (SELECT MAX(numerador) FROM public.enderecos), true);
 SELECT setval(pg_get_serial_sequence('public.produtos', 'id'), (SELECT MAX(id) FROM public.produtos), true);
 SELECT setval(pg_get_serial_sequence('public.pedidos', 'id'), (SELECT MAX(id) FROM public.pedidos), true);
+SELECT setval(pg_get_serial_sequence('public.itens_vendidos', 'id_item_vendido'), (SELECT MAX(id_item_vendido) FROM public.itens_vendidos), true);
 SELECT setval(pg_get_serial_sequence('public.avaliacoes', 'id'), (SELECT MAX(id) FROM public.avaliacoes), true);
 
 COMMIT;

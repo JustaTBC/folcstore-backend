@@ -1,4 +1,4 @@
-# PI4-244 - Modelo baseado nos PDFs entregues (8 tabelas).
+# PI4-244 - Modelo revisado apos feedback do professor (9 tabelas).
 # Cria um banco SEPARADO para demonstrar DDL e seed do zero.
 # Nao altera nem remove o banco principal 'folcstore'.
 # Execute na raiz do repositorio: .\database\av2\preparar_demo.ps1

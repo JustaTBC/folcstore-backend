@@ -1,31 +1,17 @@
-# PI4-244 — Roteiro atualizado para os modelos entregues (8 entidades)
+# PI4-244 — Roteiro geral dos sete integrantes — 9 tabelas
 
-**Duração:** ~14 minutos, 7 integrantes, ~2 minutos cada. Cada um inicia dizendo nome completo. Confira o tempo efetivo de voz: mínimo 1min30s por pessoa.
+**Duração-alvo:** 14 minutos. **Cada integrante:** cerca de 2 minutos, no mínimo 1min30s. Dizer nome completo ao começar. Não ultrapassar 15 minutos no vídeo inteiro.
 
-| Integrante | Tempo | Mostre na tela | Ideia principal da fala |
+| Tempo | Pessoa | Tela mostrada | Conteúdo-chave |
 |---|---|---|---|
-| 1 | 00:00–02:00 | FolcStore aberto: catálogo, página de produto e carrinho (somente se funcional na máquina) | Problema do marketplace de artesanato e como banco evita inconsistência |
-| 2 | 02:00–04:00 | `Conceptual model - BRMW.pdf` e `Logic model - BRMW.pdf` | 8 entidades; compradores/artesãos/admins independentes nos modelos entregues |
-| 3 | 04:00–06:00 | DBeaver ER Diagram; `enderecos`, `itens_vendidos`, `avaliacoes` | PKs compostas, N:M de pedido/produto, avaliação 1 para 0 ou 1 |
-| 4 | 06:00–08:00 | `ddl.sql` no VS Code | FKs, `ON DELETE`, `NUMERIC(12,2)`, `VARCHAR(8)` CEP, CHECK status e valores |
-| 5 | 08:00–10:00 | `seed_dml.sql` e consulta `verificar_povoamento.sql` | 53 registros fictícios em 8 tabelas; vendas completas com preço e artesão coerentes |
-| 6 | 10:00–12:00 | Terminal PowerShell | Criar as 8 tabelas, confirmar `\dt`, carregar o seed e validar as contagens |
-| 7 | 12:00–14:00 | Terminal PowerShell exibindo as duas falhas esperadas | `CHECK` rejeita preço negativo; `FOREIGN KEY` rejeita produto inexistente; conclusão |
+| 00:00–02:00 | 1 | Visão geral FolcStore e, se operacional, interface da aplicação | O marketplace e a necessidade de persistência consistente; separação da demonstração acadêmica |
+| 02:00–04:00 | 2 | Modelos conceitual/lógico revisados | Feedback docente, `Usuario` como superclasse, três especializações e sobreposição |
+| 04:00–06:00 | 3 | DBeaver: diagrama com 9 tabelas | 9 FKs, chaves próprias de Avaliação/Itens Vendidos, FK de Produto–Artesão |
+| 06:00–08:00 | 4 | `ddl.sql`, seleções no VS Code | `NUMERIC(12,2)`, `VARCHAR(30)` status, PK/FK, CHECK/UNIQUE |
+| 08:00–10:00 | 5 | `seed_dml.sql` e consulta `verificar_povoamento.sql` | 54 registros, usuário 201 sobreposto e consulta até o artesão por produto |
+| 10:00–12:00 | 6 | PowerShell em banco novo (ex.: `folcstore_av2_entregue_demo9`) | `CREATE TABLE` ×9, `COMMIT`, testes `NOTICE: OK`, seed 54 |
+| 12:00–14:00 | 7 | PowerShell; erros reais de `CHECK` e `FK` | Erros esperados, restrições e conclusão |
 
-## Fala orientativa principal do integrante 1
+As falas completas estão em `roteiros/Integrante_01.md` a `roteiros/Integrante_07.md` e também disponíveis em Word. A fala do apresentador 6 usa um banco **novo** separado daquele que já foi povoado. O apresentador 7 mostra dois `ERROR:` intencionais; eles não significam falha do trabalho.
 
-"O FolcStore organiza a comercialização de peças artesanais. Na interface podemos conhecer alguns produtos e percorrer o processo de compra. Esses fluxos precisam de dados consistentes de comprador, artesão, produto, pedido e itens vendidos. A entrega de Banco de Dados documenta oito entidades correspondentes aos modelos conceitual e lógico que o grupo apresentou no primeiro módulo. O SQL PostgreSQL será demonstrado em separado, pois a aplicação e o banco acadêmico ainda não foram integralmente integrados."
-
-## Fala de transição do integrante 2
-
-"Agora apresentamos os modelos conceitual e lógico efetivamente entregues. Eles distinguem as entidades Comprador, Artesao, Administrador, Endereco, Produto, Pedido, ItensVendidos e Avaliacao. O objetivo da nossa implementação não é reproduzir todas as funcionalidades da aplicação, mas traduzir com fidelidade essas oito entidades para o PostgreSQL."
-
-## Observações para os demais
-
-- **3:** `enderecos` tem PK `(id_comprador,numerador)`; `itens_vendidos`, PK `(id_pedido,id_produto)`; `avaliacoes` é PK/FK `id_pedido` para garantir uma por pedido.
-- **4:** a regra de valores monetários exige `NUMERIC`, mesmo que o PDF lógico tenha INT; status mantém inteiro com domínio de 0 a 5.
-- **5:** demonstrar a soma de itens por pedido e artesãos alinhados, usando `verificar_povoamento.sql`.
-- **6:** antes da gravação, executar `preparar_demo.ps1` para ter o banco limpo; durante a filmagem, executar o DDL/seed conforme `README_PI4-244.md`.
-- **7:** erros são *propositais* e encerram com código de falha; mostrar o nome das constraints no terminal.
-
-**Não utilize as falas antigas de 13 tabelas ou 101 registros:** não correspondem à versão baseada nos PDFs entregues.
+**Nota de transparência:** não afirmar integração do frontend ao PostgreSQL acadêmico: o Prisma/Express da aplicação segue separado. Não alegar que triggers validam totais ou um papel obrigatório para todo usuário; o conjunto de testes apenas verifica os dados carregados.

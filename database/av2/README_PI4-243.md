@@ -1,32 +1,40 @@
-# PI4-243 — Povoamento e validação do modelo entregue
+# PI4-243 — Seed e validações do modelo físico de 9 tabelas
 
-O arquivo `seed_dml.sql` popula as **oito** tabelas com dados inteiramente fictícios e coerentes com `Conceptual model - BRMW.pdf` / `Logic model - BRMW.pdf`.
+## Dados fictícios
 
-| Tabela | Registros esperados |
+O `seed_dml.sql` preenche 54 linhas no banco de demonstração:
+
+| Tabela | Linhas |
 |---|---:|
-| compradores | 4 |
+| usuarios | 11 |
+| compradores | 5 |
 | artesaos | 4 |
 | administradores | 3 |
-| enderecos | 6 |
-| produtos | 12 |
-| pedidos | 8 |
-| itens_vendidos | 12 |
-| avaliacoes | 4 |
-| **Total** | **53** |
+| enderecos | 4 |
+| produtos | 9 |
+| pedidos | 6 |
+| itens_vendidos | 9 |
+| avaliacoes | 3 |
+| **Total** | **54** |
 
-Todos têm pelo menos três registros. O script demonstra endereço com PK composta reiniciando o numerador por comprador, itens com PK composta e uma avaliação vinculada a cada um de quatro pedidos entregues. Cada pedido reúne produtos de um único artesão, como no desenho.
+Há pelo menos três registros em cada tabela. A sobreposição de papéis é demonstrada por `usuarios.id=201`, que existe tanto em `compradores` quanto em `artesaos`. Os nomes, e-mails `.test` e senhas são sintéticos.
 
-**Sequência de execução em banco PostgreSQL 17 vazio**:
+## Verificadores e testes realizados
 
-1. `ddl.sql` — cria exatamente oito tabelas, nomeando PK/FK/UNIQUE/CHECK.
-2. `verificar_modelo.sql` — confere as oito tabelas e as chaves compostas.
-3. `seed_dml.sql` — 53 registros, `COMMIT` no final.
-4. `verificar_povoamento.sql` — verifica ao menos 3 registros/tabela, soma dos itens, artesão e avaliações.
-5. `testes_integridade.sql` e `testes_povoamento.sql` — tests negativos esperados, sem persistir dados inválidos.
-6. `erro_check_visivel.sql` e `erro_fk_visivel.sql` — para vídeo, devem **falhar deliberadamente** e exibir `ERROR:` nativo.
+1. `validar_seed_estatico.py`: inspeção local de 9 tabelas, 54 registros, chaves, somas e sobreposição. Não substitui o PostgreSQL.
+2. `verificar_modelo.sql`: confere 9 tabelas, 9 PKs, 9 FKs, 3 UNIQUEs, tipos relevantes e inexistência de FK direta Pedido–Artesão.
+3. `verificar_povoamento.sql`: conta as 54 linhas; exige ≥3 por tabela, pedidos com itens, valores totais corretos, papel sobreposto e todos os 11 usuários do seed com ao menos um papel.
+4. `testes_integridade.sql`: cinco situações inválidas bloqueadas por `ck_produtos_preco`, `fk_itens_vendidos_produtos`, `uq_avaliacoes_pedido`, `pk_enderecos` e `uq_itens_vendidos_pedido_produto`.
+5. `testes_povoamento.sql`: confirma rejeição de status inválido, quantidade zero e e-mail duplicado; também verifica a sobreposição do usuário 201.
 
-A execução de `seed_dml.sql` sobre banco já populado é bloqueada intencionalmente, evitando duplicação. Faça os testes em **novo database vazio**, nunca sobre o banco anterior com 13 tabelas.
+Os testes 4 e 5 utilizam `BEGIN`/`ROLLBACK`: a ausência de inserções permanentes é intencional. Mensagens `NOTICE: OK` indicam a constraint correta rejeitando a tentativa. Os scripts `erro_check_visivel.sql` e `erro_fk_visivel.sql` são específicos para exibir `ERROR:` nativo no vídeo e por isso retornam falha intencional.
 
-`senha` contém texto fictício de demonstração, não representa usuário autenticável.
+## Evidência real já observada
 
-A contagem e os resultados são **esperados segundo a revisão estática**, não logs reais de uma execução. Não substitua as evidências antigas por esses dados: execute os scripts contra seu PostgreSQL para gerar novos logs.
+Em 03/12/2026 o grupo executou os seis scripts contra `folcstore_av2_entregue_revisado9` no PostgreSQL 17 via Docker; todas as etapas terminaram de modo esperado e o seed efetivamente foi inserido. Os arquivos de verificação foram salvos sob `database/av2/evidencias_revisado9/` na máquina do grupo.
+
+Para gerar uma **nova captura conjunta de DDL, seed e testes**, use `salvar_evidencias_revisado9.ps1` em um banco diferente, `folcstore_av2_entregue_evidencias9` (ou outro ainda não existente). O gerador salva as saídas completas, resumo e SHA-256 das versões SQL executadas. **Não repetir DDL/seed no banco já povoado.**
+
+## Limites importantes
+
+O verificador confere a coerência do seed, mas não cria gatilhos que mantenham `valor_total` sincronizado automaticamente com os itens de todos os pedidos futuros. A especialização total também é conferida no conjunto de teste, não imposta universalmente pelo DDL. Essas diferenças devem ser explicadas de forma transparente.
