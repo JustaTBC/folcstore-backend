@@ -33,7 +33,7 @@ Os testes 4 e 5 utilizam `BEGIN`/`ROLLBACK`: a ausência de inserções permanen
 
 Em 03/12/2026 o grupo executou os seis scripts contra `folcstore_av2_entregue_revisado9` no PostgreSQL 17 via Docker; todas as etapas terminaram de modo esperado e o seed efetivamente foi inserido. Os arquivos de verificação foram salvos sob `database/av2/evidencias_revisado9/` na máquina do grupo.
 
-Para gerar uma **nova captura conjunta de DDL, seed e testes**, use `salvar_evidencias_revisado9.ps1` em um banco diferente, `folcstore_av2_entregue_evidencias9` (ou outro ainda não existente). O gerador salva as saídas completas, resumo e SHA-256 das versões SQL executadas. **Não repetir DDL/seed no banco já povoado.**
+**A captura conjunta definitiva já foi realizada:** `evidencias_revisado9/20261203_211312/` contém `00_RESUMO.txt` e os seis logs de uma execução nova e isolada (`folcstore_av2_entregue_evidencias9`), com hashes SHA-256 e seis comandos aprovados. Não reexecutar `salvar_evidencias_revisado9.ps1` com o mesmo nome de banco, nem repetir DDL/seed em bases povoadas. Para a gravação, preparar uma **terceira base nova e vazia** com `preparar_demo.ps1`.
 
 ## Limites importantes
 

@@ -13,13 +13,18 @@
 - [x] Arquivos de logs das quatro verificações gravados em `evidencias_revisado9/` na máquina do grupo.
 - [x] Diagrama de 9 tabelas exibido no DBeaver e revisado visualmente no chat.
 
+## Evidências e documentação concluídas em 03/12/2026
+
+- [x] Executado `salvar_evidencias_revisado9.ps1` em banco novo, com `00_RESUMO.txt` de 6/6 OK.
+- [x] Versionados os logs integrais em `evidencias_revisado9/20261203_211312/` (commit `26fc4bc`).
+- [x] Diagrama de 9 tabelas exportado do DBeaver e versionado (`9cc014e`).
+- [x] Atualizados READMEs e sete roteiros para a revisão de nove tabelas (`95c6c99`).
+- [x] Modelos revisados incluídos em `modelos_revisados/` neste pacote (pendente apenas de aplicar/publicar este patch).
+
 ## Ainda necessário concluir
 
-- [ ] Executar `salvar_evidencias_revisado9.ps1` em banco novo e confirmar `00_RESUMO.txt` com 6/6 OK.
-- [ ] Versionar logs integrais dessa execução (DDL, seed, verificações, testes) com hashes; **não** misturar logs de modelos antigos.
-- [ ] Salvar o PNG exportado do DBeaver no caminho `database/av2/diagrama_folcstore_dbeaver.png`.
-- [ ] Inserir na pasta de modelos os **PDFs revisados** (conceitual mais recente do grupo e lógico sem a caixa “regra importante”) e retirar arquivos históricos confundíveis.
-- [ ] Atualizar a documentação e os sete roteiros e fazer commit, sem incluir `.env.postgres`.
+- [ ] Aplicar e publicar este patch dos modelos revisados no GitHub (ou anexar os PDFs revisados diretamente à entrega).
+- [ ] Conferir se os commits `9cc014e`, `26fc4bc` e `95c6c99` estão na branch exigida para entrega (`main`, caso seja a indicada).
 - [ ] Distribuir os sete roteiros individuais e ensaiar os tempos: cada membro fala pelo menos 1m30s; total 10–15min.
 - [ ] Criar banco novo e vazio exclusivo da filmagem; gravar o DDL/seed e os dois erros nativos esperados.
 - [ ] Conferir áudio, legibilidade, nomes, acesso ao vídeo e arquivos SQL exigidos; enviar até 07/12/2026.

@@ -1,6 +1,4 @@
--- FOLCSTORE AV2 - dados integralmente ficticios para o modelo revisado de 9 tabelas.
--- Rodar SOMENTE apos ddl.sql em banco vazio. Os valores de senha sao placeholders,
--- nao hashes de autenticacao validos; nao utilizar os dados em producao.
+
 
 BEGIN;
 
@@ -50,14 +48,14 @@ INSERT INTO artesaos (id_usuario, biografia) VALUES
 INSERT INTO administradores (id_usuario) VALUES
     (301), (302), (303);
 
--- 3. Enderecos
+
 INSERT INTO enderecos (numerador, id_comprador, rua, numero, bairro, cidade, cep, complemento) VALUES
     (1, 101, 'Rua Ficticia das Artes', 10, 'Bairro Exemplo 1', 'Recife', '50000000', 'Predio de demonstracao'),
     (1, 102, 'Travessa Imaginaria do Mercado', 25, 'Bairro Exemplo 2', 'Olinda', '53000000', NULL),
     (1, 103, 'Alameda de Demonstracao', 30, 'Bairro Exemplo 3', 'Caruaru', '55000000', 'Casa ficticia'),
     (2, 101, 'Rua Cenario do Artesanato', 50, 'Bairro Exemplo 4', 'Recife', '51000000', 'Endereco adicional de teste');
 
--- 4. Produtos (vinculo com artesao ocorre aqui)
+
 INSERT INTO produtos (id, nome, descricao, estoque, preco, id_artesao) VALUES
     (1001, 'Vaso de barro pintado', 'Vaso artesanal com pintura geometrica.', 8, 89.90, 201),
     (1002, 'Moringa de barro decorativa', 'Moringa ceramica modelada manualmente.', 3, 149.90, 201),
@@ -69,7 +67,7 @@ INSERT INTO produtos (id, nome, descricao, estoque, preco, id_artesao) VALUES
     (1008, 'Colar de sementes', 'Colar ornamental feito com sementes secas.', 8, 45.00, 204),
     (1009, 'Brincos de madeira entalhada', 'Par de brincos de madeira com acabamento manual.', 9, 55.00, 204);
 
--- 5. Pedidos (alinhado ao diagrama: sem id_endereco nem id_artesao)
+
 INSERT INTO pedidos (id, data, status, valor_total, rua, numero, bairro, cidade, cep, complemento, id_comprador) VALUES
     (1301, '2026-09-15 10:00:00-03', 'ENTREGUE', 239.80, 'Rua Ficticia das Artes', 10, 'Bairro Exemplo 1', 'Recife', '50000000', 'Predio de demonstracao', 101),
     (1302, '2026-10-05 10:00:00-03', 'ENVIADO', 196.00, 'Travessa Imaginaria do Mercado', 25, 'Bairro Exemplo 2', 'Olinda', '53000000', NULL, 102),
@@ -78,7 +76,7 @@ INSERT INTO pedidos (id, data, status, valor_total, rua, numero, bairro, cidade,
     (1305, '2026-11-07 10:00:00-03', 'PENDENTE', 68.50, 'Rua Ficticia das Artes', 10, 'Bairro Exemplo 1', 'Recife', '50000000', NULL, 102),
     (1306, '2026-11-10 10:00:00-03', 'CANCELADO', 45.00, 'Alameda de Demonstracao', 30, 'Bairro Exemplo 3', 'Caruaru', '55000000', NULL, 103);
 
--- 6. Itens vendidos (identificador proprio, par pedido/produto unico)
+
 INSERT INTO itens_vendidos (id_item_vendido, id_pedido, id_produto, quantidade, valor_unitario) VALUES
     (2001, 1301, 1001, 1, 89.90),
     (2002, 1301, 1002, 1, 149.90),
@@ -90,13 +88,13 @@ INSERT INTO itens_vendidos (id_item_vendido, id_pedido, id_produto, quantidade, 
     (2008, 1305, 1003, 1, 68.50),
     (2009, 1306, 1008, 1, 45.00);
 
--- 7. Avaliacoes (PK id e UNIQUE(id_pedido) para no maximo uma por pedido)
+
 INSERT INTO avaliacoes (id, nota, texto_avaliacao, id_pedido) VALUES
     (1501, 5, 'Bom acabamento para uma peca artesanal ficticia.', 1301),
     (1502, 4, 'Entrega dentro do prazo previsto.', 1302),
     (1503, 5, 'Qualidade adequada ao pedido.', 1303);
 
--- Ajuste das sequencias IDENTITY
+
 SELECT setval(pg_get_serial_sequence('public.usuarios', 'id'), (SELECT MAX(id) FROM public.usuarios), true);
 SELECT setval(pg_get_serial_sequence('public.produtos', 'id'), (SELECT MAX(id) FROM public.produtos), true);
 SELECT setval(pg_get_serial_sequence('public.pedidos', 'id'), (SELECT MAX(id) FROM public.pedidos), true);

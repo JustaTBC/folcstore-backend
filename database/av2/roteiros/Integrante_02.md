@@ -6,7 +6,7 @@
 
 ## Preparação
 
-Usar os PDFs revisados pelo grupo, não os PDFs de outubro. Conferir se especialização está representada como sobreposta.
+Usar `../modelos_revisados/Modelo_Conceitual_Revisado_Grupo.pdf` e `../modelos_revisados/Modelo_Logico_Relacional_Revisado_9_Tabelas.pdf`, nunca os PDFs de outubro. Conferir que a especialização é sobreposta. O diagrama lógico representa a implementação SQL validada, incluindo `pedidos.status VARCHAR(30)` e a PK `id_item_vendido`.
 
 ## Fala completa sugerida
 
